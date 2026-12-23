@@ -8,6 +8,20 @@ A **Kotlin Multiplatform** music downloader for **Android** and **Desktop** (Lin
 - **No Ads, No Telemetry**: Legacy third-party analytics and auto-updaters have been removed.
 - **Multi-Platform**: Built with Kotlin Multiplatform and Compose Multiplatform (`:android`, `:desktop`, `:common/*`).
 
+## Download & Install
+
+Grab the latest installer for your device from the [**Releases Page**](https://github.com/gskumar-lab/sonicfetch/releases/latest):
+
+| Platform | Installer | How to Install |
+|---|---|---|
+| **Android** | `SonicFetch-android.apk` | Download and tap to install (enable *"Install unknown apps"* if prompted). |
+| **Windows** | `SonicFetch-*.exe` / `.msi` | Double-click to run the installer. Creates a Start Menu & Desktop shortcut. **No Java required.** |
+| **macOS** | `SonicFetch-*.dmg` | Open the `.dmg` and drag **SonicFetch** into **Applications**. **No Java required.** |
+| **Linux (Debian/Ubuntu)** | `SonicFetch-*.deb` | Double-click in your software center or run `sudo apt install ./SonicFetch-*.deb`. |
+| **Linux (Portable)** | `SonicFetch-linux-x64-portable.tar.gz` | Extract and run `./bin/SonicFetch`. |
+
+> **Desktop Note**: Install [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and [`ffmpeg`](https://ffmpeg.org/) on your `PATH` so Desktop downloads and audio tagging work seamlessly.
+
 ## Supported Platforms
 
 | Platform | Metadata | Audio Extraction | Status |
