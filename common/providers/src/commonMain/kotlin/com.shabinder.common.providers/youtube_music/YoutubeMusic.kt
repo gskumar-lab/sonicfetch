@@ -40,6 +40,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
@@ -138,137 +139,49 @@ class YoutubeMusic constructor(
                         continue
                     }
 
-                    for (
-                    contents in cBlock.jsonObject["musicShelfRenderer"]?.jsonObject?.get("contents")?.jsonArray
-                        ?: listOf()
-                    ) {
-                        /**
-                         *  apparently content Blocks without an 'overlay' field don't have linkBlocks
-                         *  I have no clue what they are and why there even exist
-                         *
-                        if(!contents.containsKey("overlay")){
-                        println(contents)
-                        continue
-                        TODO check and correct
-                        }*/
+                    for (contents in cBlock.jsonObject["musicShelfRenderer"]?.jsonObject?.get("contents")?.jsonArray ?: listOf()) {
+                        val renderer = contents.jsonObject["musicResponsiveListItemRenderer"]?.jsonObject ?: continue
+                        val flexColumns = renderer["flexColumns"]?.jsonArray ?: continue
+                        if (flexColumns.size < 2) continue
 
-                        val result = contents.jsonObject["musicResponsiveListItemRenderer"]
-                            ?.jsonObject?.get("flexColumns")?.jsonArray
+                        val title = flexColumns[0].jsonObject["musicResponsiveListItemFlexColumnRenderer"]
+                            ?.jsonObject?.get("text")
+                            ?.jsonObject?.get("runs")?.jsonArray
+                            ?.mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }
+                            ?.joinToString("") ?: continue
 
-                        // Add the linkBlock
-                        val linkBlock = contents.jsonObject["musicResponsiveListItemRenderer"]
-                            ?.jsonObject?.get("overlay")
+                        val subRuns = flexColumns[1].jsonObject["musicResponsiveListItemFlexColumnRenderer"]
+                            ?.jsonObject?.get("text")
+                            ?.jsonObject?.get("runs")?.jsonArray
+                            ?.mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }
+                            ?.filter { it.isNotBlank() && it != " • " }
+                            ?: emptyList()
+
+                        val duration = subRuns.lastOrNull { it.split(':').size == 2 && it.replace(":", "").all(Char::isDigit) }
+                            ?: continue
+                        val artist = subRuns.firstOrNull() ?: ""
+
+                        val videoId = renderer["overlay"]
                             ?.jsonObject?.get("musicItemThumbnailOverlayRenderer")
                             ?.jsonObject?.get("content")
                             ?.jsonObject?.get("musicPlayButtonRenderer")
                             ?.jsonObject?.get("playNavigationEndpoint")
+                            ?.jsonObject?.get("watchEndpoint")
+                            ?.jsonObject?.get("videoId")
+                            ?.jsonPrimitive?.contentOrNull ?: continue
 
-                        // detailsBlock is always a list, so we just append the linkBlock to it
-                        // instead of carrying along all the other junk from "musicResponsiveListItemRenderer"
-                        val finalResult = buildJsonArray {
-                            result?.let { add(it) }
-                            linkBlock?.let { add(it) }
-                        }
-                        resultBlocks.add(finalResult)
-                    }
-                }
-
-                /* We only need results that are Songs or Videos, so we filter out the rest, since
-                ! Songs and Videos are supplied with different details, extracting all details from
-                ! both is just carrying on redundant data, so we also have to selectively extract
-                ! relevant details. What you need to know to understand how we do that here:
-                !
-                ! Songs details are ALWAYS in the following order:
-                !       0 - Name
-                !       1 - Type (Song)
-                !       2 - com.shabinder.spotiflyer.models.gaana.Artist
-                !       3 - Album
-                !       4 - Duration (mm:ss)
-                !
-                ! Video details are ALWAYS in the following order:
-                !       0 - Name
-                !       1 - Type (Video)
-                !       2 - Channel
-                !       3 - Viewers
-                !       4 - Duration (hh:mm:ss)
-                !
-                ! We blindly gather all the details we get our hands on, then
-                ! cherry-pick the details we need based on  their index numbers,
-                ! we do so only if their Type is 'Song' or 'Video
-                */
-
-                for (result in resultBlocks) {
-
-                    // Blindly gather available details
-                    val availableDetails = mutableListOf<String>()
-
-                    /*
-                    Filter Out dummies here itself
-                    ! 'musicResponsiveListItemFlexColumnRenderer' should have more that one
-                    ! sub-block, if not it is a dummy, why does the YTM response contain dummies?
-                    ! I have no clue. We skip these.
-
-                    ! Remember that we appended the linkBlock to result, treating that like the
-                    ! other constituents of a result block will lead to errors, hence the 'in
-                    ! result[:-1] ,i.e., skip last element in array '
-                    */
-                    for (detailArray in result.subList(0, result.size - 1)) {
-                        for (detail in detailArray.jsonArray) {
-                            if ((detail.jsonObject["musicResponsiveListItemFlexColumnRenderer"]?.jsonObject?.size
-                                    ?: 0) < 2
-                            ) continue
-
-                            // if not a dummy, collect All Variables
-                            val details =
-                                detail.jsonObject["musicResponsiveListItemFlexColumnRenderer"]
-                                    ?.jsonObject?.get("text")
-                                    ?.jsonObject?.get("runs")?.jsonArray ?: listOf()
-
-                            for (d in details) {
-                                d.jsonObject["text"]?.jsonPrimitive?.contentOrNull?.let {
-                                    if (it != " • ") {
-                                        availableDetails.add(it)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    // logger.d("YT Music details"){availableDetails.toString()}
-                    /*
-                    ! Filter Out non-Song/Video results and incomplete results here itself
-                    ! From what we know about detail order, note that [1] - indicate result type
-                    */
-                    if (availableDetails.size == 5 && availableDetails[1] in listOf(
-                            "Song",
-                            "Video"
+                        youtubeTracks.add(
+                            YoutubeTrack(
+                                name = title,
+                                type = "Song",
+                                artist = artist,
+                                duration = duration,
+                                videoId = videoId
+                            )
                         )
-                    ) {
-
-                        // skip if result is in hours instead of minutes (no song is that long)
-                        if (availableDetails[4].split(':').size != 2) continue
-
-                        /*
-                        ! grab Video ID
-                        ! this is nested as [playlistEndpoint/watchEndpoint][videoId/playlistId/...]
-                        ! so hardcoding the dict keys for data look up is an ardours process, since
-                        ! the sub-block pattern is fixed even though the key isn't, we just
-                        ! reference the dict keys by index
-                        */
-
-                        val videoId: String? =
-                            result.last().jsonObject["watchEndpoint"]?.jsonObject?.get("videoId")?.jsonPrimitive?.content
-                        val ytTrack = YoutubeTrack(
-                            name = availableDetails[0],
-                            type = availableDetails[1],
-                            artist = availableDetails[2],
-                            duration = availableDetails[4],
-                            videoId = videoId
-                        )
-                        youtubeTracks.add(ytTrack)
                     }
                 }
             }
-            // logger.d {youtubeTracks.joinToString("\n")}
             youtubeTracks
         }
 
@@ -360,9 +273,10 @@ class YoutubeMusic constructor(
 
     private suspend fun getYoutubeMusicResponse(query: String): SuspendableEvent<String, Throwable> =
         SuspendableEvent {
-            httpClient.post("${corsApi}https://music.youtube.com/youtubei/v1/search?alt=json&key=$apiKey") {
+            httpClient.post("${corsApi}https://music.youtube.com/youtubei/v1/search") {
+                contentType(ContentType.Application.Json)
                 headers {
-                    append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    append(HttpHeaders.UserAgent, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36")
                     append("referer", "https://music.youtube.com/search")
                 }
                 setBody(
@@ -370,10 +284,11 @@ class YoutubeMusic constructor(
                         putJsonObject("context") {
                             putJsonObject("client") {
                                 put("clientName", "WEB_REMIX")
-                                put("clientVersion", "0.1")
+                                put("clientVersion", "1.20241118.01.00")
                             }
                         }
                         put("query", query)
+                        put("params", "EgWKAQIIAWoKEAMQBBAJEAoQBQ%3D%3D")
                     }
                 )
             }.bodyAsText()
