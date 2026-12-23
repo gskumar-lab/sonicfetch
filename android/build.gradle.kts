@@ -22,6 +22,7 @@ plugins {
     kotlin("android")
     id("kotlin-parcelize")
     id("org.jetbrains.compose")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("ktlint-setup")
 }
 
@@ -34,7 +35,8 @@ repositories {
 }
 
 android {
-    val props = gradleLocalProperties(rootDir)
+    namespace = "com.shabinder.spotiflyer"
+    val props = gradleLocalProperties(rootDir, providers)
     if (props.containsKey("storeFileDir")) {
         signingConfigs {
             create("release") {
@@ -79,8 +81,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
-    packagingOptions {
-        exclude("META-INF/*")
+    packaging {
+        resources.excludes.add("META-INF/*")
     }
 }
 dependencies {

@@ -13,7 +13,6 @@ kotlin {
                 with(deps) {
                     api(multiplatform.settings)
                     api(kotlinx.atomicfu)
-                    implementation(mviKotlin.rx)
                     implementation(decompose.dep)
                 }
             }
@@ -44,4 +43,9 @@ kotlin {
             }
         }
     }
+}
+
+
+android {
+    namespace = "com.shabinder.common.core_components"
 }

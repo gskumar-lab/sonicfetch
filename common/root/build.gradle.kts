@@ -113,3 +113,7 @@ val packForXcode by tasks.creating(Sync::class) {
         into(targetDir)
     }
 }
+
+android {
+    namespace = "com.shabinder.common.root"
+}

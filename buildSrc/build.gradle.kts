@@ -26,16 +26,14 @@ repositories {
     mavenCentral()
     maven(url = "https://jitpack.io")
     maven(url = "https://plugins.gradle.org/m2/")
-    maven(url = "https://maven.pkg.jetbrains.space/public/p/compose/dev")
 }
 
 dependencies {
     with(deps) {
-        implementation(androidx.r8)
         implementation(androidx.gradle.plugin)
         implementation(kotlin.compose.gradle)
+        implementation(kotlin.compose.compiler.gradle)
         implementation(ktlint.gradle)
-        implementation(mosaic.gradle)
         implementation(kotlin.kotlinGradlePlugin)
         implementation(sqldelight.gradle.plugin)
         implementation(i18n4k.gradle.plugin)

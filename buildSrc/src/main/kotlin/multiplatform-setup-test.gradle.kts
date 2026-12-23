@@ -35,7 +35,7 @@ kotlin {
     jvm("desktop")
     android()
 
-    js(BOTH) {
+    js(IR) {
         browser()
         // nodejs()
     }
@@ -46,7 +46,7 @@ kotlin {
             }
         }
 
-        named("androidTest") {
+        named("androidUnitTest") {
             dependencies {
                 implementation(Deps.kotlinJunitTest)
             }

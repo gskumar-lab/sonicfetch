@@ -25,7 +25,7 @@ kotlin {
     sourceSets {
         all {
             languageSettings.apply {
-                useExperimentalAnnotation("androidx.compose.animation")
+                optIn("androidx.compose.animation")
             }
         }
         commonMain {
@@ -44,4 +44,8 @@ kotlin {
             }
         }
     }
+}
+
+android {
+    namespace = "com.shabinder.common.uikit"
 }

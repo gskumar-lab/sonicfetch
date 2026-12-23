@@ -18,6 +18,7 @@ plugins {
     id("android-setup")
     id("kotlin-multiplatform")
     id("org.jetbrains.compose")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("ktlint-setup")
     id("kotlin-parcelize")
     id("compiler-args")
@@ -38,10 +39,12 @@ kotlin {
     jvm("desktop")
     android()
 
-    js(BOTH) {
+    js(IR) {
         browser {
             commonWebpackConfig {
-                cssSupport.enabled = true
+                cssSupport {
+                    enabled.set(true)
+                }
             }
         }
         // nodejs()

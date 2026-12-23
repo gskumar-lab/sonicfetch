@@ -18,12 +18,14 @@ plugins {
     id("android-setup")
     id("multiplatform-setup")
     id("multiplatform-setup-test")
-    id("com.squareup.sqldelight")
+    id("app.cash.sqldelight")
 }
 
 sqldelight {
-    database("Database") {
-        packageName = "com.shabinder.database"
+    databases {
+        create("Database") {
+            packageName.set("com.shabinder.database")
+        }
     }
 }
 
@@ -64,4 +66,8 @@ kotlin {
             }
         }
     }
+}
+
+android {
+    namespace = "com.shabinder.common.database"
 }

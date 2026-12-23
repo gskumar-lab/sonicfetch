@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    namespace = "bravobit.nl.ffmpegandroid"
     //ndkVersion "22.0.7026061"
     compileSdk = Versions.compileSdkVersion
     buildToolsVersion = "30.0.3"

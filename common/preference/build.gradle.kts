@@ -34,3 +34,7 @@ kotlin {
         }
     }
 }
+
+android {
+    namespace = "com.shabinder.common.preference"
+}
