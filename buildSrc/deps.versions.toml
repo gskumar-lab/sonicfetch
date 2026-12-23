@@ -72,6 +72,7 @@ i18n4k-core = { group = "de.comahe.i18n4k", name = "i18n4k-core", version.ref = 
 i18n4k-gradle-plugin = { group = "de.comahe.i18n4k", name = "i18n4k-gradle-plugin", version.ref = "i18n4k" }
 
 youtube-downloader = { group = "io.github.shabinder", name = "youtube-api-dl", version = "1.4" }
+newpipe-extractor = { group = "com.github.TeamNewPipe", name = "NewPipeExtractor", version = "v0.24.4" }
 fuzzy-wuzzy = { group = "io.github.shabinder", name = "fuzzywuzzy", version = "1.1" }
 mp3agic = { group = "com.mpatric", name = "mp3agic", version = "0.9.0" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }

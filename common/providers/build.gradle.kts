@@ -25,6 +25,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(deps.mp3agic)
+                implementation(deps.newpipe.extractor)
             }
         }
         desktopMain {
