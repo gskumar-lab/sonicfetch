@@ -18,7 +18,7 @@ data class User(
     val followersCount: Int = 0,
     @SerialName("full_name")
     val fullName: String = "",
-    val id: Int = 0,
+    val id: Long = 0L,
     val kind: String = "",
     @SerialName("last_modified")
     val lastModified: String = "",

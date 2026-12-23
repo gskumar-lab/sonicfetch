@@ -71,7 +71,7 @@ sealed class SoundCloudResolveResponseBase {
         val uri: String = "",
         val user: User = User(),
         @SerialName("user_id")
-        val userId: Int = 0
+        val userId: Long = 0L
     ) : SoundCloudResolveResponseBase()
 
 
@@ -149,7 +149,7 @@ sealed class SoundCloudResolveResponseBase {
         val urn: String = "",
         val user: User = User(),
         @SerialName("user_id")
-        val userId: Int = 0,
+        val userId: Long = 0L,
         val visuals: Visuals? = null,
         @SerialName("waveform_url")
         val waveformUrl: String = ""

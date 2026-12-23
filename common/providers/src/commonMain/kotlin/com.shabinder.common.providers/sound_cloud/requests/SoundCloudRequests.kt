@@ -11,6 +11,8 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
@@ -78,34 +80,68 @@ interface SoundCloudRequests {
     }
 
 
+    suspend fun resolveClientId(forceRefresh: Boolean = false): String {
+        if (!forceRefresh) {
+            cachedClientId?.let { return it }
+        }
+        val html = httpClient.get("https://soundcloud.com").bodyAsText()
+        val scriptUrls = Regex("""https://a-v2\.sndcdn\.com/assets/[^"]+\.js""")
+            .findAll(html)
+            .map { it.value }
+            .toList()
+            .asReversed()
+        val clientIdRegex = Regex("""client_id\s*:\s*"([a-zA-Z0-9]{32})"""")
+        for (scriptUrl in scriptUrls) {
+            val js = runCatching { httpClient.get(scriptUrl).bodyAsText() }.getOrNull() ?: continue
+            val match = clientIdRegex.find(js)?.groupValues?.getOrNull(1)
+            if (!match.isNullOrBlank()) {
+                cachedClientId = match
+                return match
+            }
+        }
+        return CLIENT_ID
+    }
+
     private suspend fun SoundCloudResolveResponseTrack.populateTrackInfo(): SoundCloudResolveResponseTrack {
         if (media.transcodings.isNotEmpty())
             return this
 
         val infoURL = URLS.TRACK_INFO.buildURL(id)
-
-        val data: String = httpClient.get(infoURL) {
-            parameter("client_id", CLIENT_ID)
-        }.body()
+        val cid = resolveClientId()
+        val response = httpClient.get(infoURL) {
+            parameter("client_id", cid)
+        }
+        val data = if (response.status.isSuccess()) {
+            response.bodyAsText()
+        } else {
+            val freshCid = resolveClientId(forceRefresh = true)
+            httpClient.get(infoURL) {
+                parameter("client_id", freshCid)
+            }.bodyAsText()
+        }
         return globalJson.decodeFromString(data)
     }
 
-    private suspend fun getResponseObj(url: String, clientID: String = CLIENT_ID): SoundCloudResolveResponseBase {
+    private suspend fun getResponseObj(url: String, clientID: String? = null): SoundCloudResolveResponseBase {
         val itemURL = URLS.RESOLVE.buildURL(url)
-        val resp: SoundCloudResolveResponseBase = try {
-            val data: String = httpClient.get(itemURL) {
-                parameter("client_id", clientID)
-            }.body()
-            globalJson.decodeFromString(SoundCloudSerializer, data)
-        } catch (e: ClientRequestException) {
-            if (clientID != ALT_CLIENT_ID)
-                return getResponseObj(url, ALT_CLIENT_ID)
-            throw e
+        val activeClientId = clientID ?: resolveClientId()
+        val response = httpClient.get(itemURL) {
+            parameter("client_id", activeClientId)
         }
+        val data = if (response.status.isSuccess()) {
+            response.bodyAsText()
+        } else {
+            val freshCid = resolveClientId(forceRefresh = true)
+            httpClient.get(itemURL) {
+                parameter("client_id", freshCid)
+            }.bodyAsText()
+        }
+        val resp: SoundCloudResolveResponseBase = globalJson.decodeFromString(SoundCloudSerializer, data)
         val tracksPresent = (resp is SoundCloudResolveResponsePlaylist && resp.tracks.isNotEmpty())
 
-        if (!tracksPresent && clientID != ALT_CLIENT_ID)
-            return getResponseObj(url, ALT_CLIENT_ID)
+        if (!tracksPresent && activeClientId != ALT_CLIENT_ID && clientID == null) {
+            return runCatching { getResponseObj(url, ALT_CLIENT_ID) }.getOrElse { resp }
+        }
 
         return resp
     }
@@ -127,6 +163,8 @@ interface SoundCloudRequests {
 
         const val CLIENT_ID = "a3e059563d7fd3372b49b37f00a00bcf"
         const val ALT_CLIENT_ID = "2t9loNQH90kzJcsFCODdigxfp325aq4z"
+        @kotlin.concurrent.Volatile
+        private var cachedClientId: String? = null
 
         object SoundCloudSerializer :
             JsonContentPolymorphicSerializer<SoundCloudResolveResponseBase>(SoundCloudResolveResponseBase::class) {
@@ -151,18 +189,15 @@ interface SoundCloudRequests {
 
 @OptIn(InternalSerializationApi::class)
 suspend inline fun <reified T : Any> SoundCloudRequests.doAuthenticatedRequest(url: String): T {
-    var clientID: String = SoundCloudRequests.CLIENT_ID
-    return try {
-        httpClient.get(url) {
-            parameter("client_id", clientID)
-        }.body()
-    } catch (e: ClientRequestException) {
-        if (clientID != SoundCloudRequests.ALT_CLIENT_ID) {
-            clientID = SoundCloudRequests.ALT_CLIENT_ID
-            return httpClient.get(url) {
-                parameter("client_id", clientID)
-            }.body()
-        }
-        throw e
+    val clientID = resolveClientId()
+    val response = httpClient.get(url) {
+        parameter("client_id", clientID)
     }
+    if (response.status.isSuccess()) {
+        return response.body()
+    }
+    val refreshedId = resolveClientId(forceRefresh = true)
+    return httpClient.get(url) {
+        parameter("client_id", refreshedId)
+    }.body()
 }

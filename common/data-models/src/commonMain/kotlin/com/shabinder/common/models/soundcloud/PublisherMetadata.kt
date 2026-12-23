@@ -11,7 +11,7 @@ data class PublisherMetadata(
     val artist: String = "",
     @SerialName("contains_music")
     val containsMusic: Boolean = false,
-    val id: Int = 0,
+    val id: Long = 0L,
     val isrc: String = "",
     val publisher: String = "",
     @SerialName("release_title")
