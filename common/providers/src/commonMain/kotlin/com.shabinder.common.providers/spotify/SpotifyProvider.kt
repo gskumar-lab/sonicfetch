@@ -30,11 +30,18 @@ import com.shabinder.common.providers.spotify.requests.SpotifyRequests
 import com.shabinder.common.providers.spotify.requests.authenticateSpotify
 import com.shabinder.common.providers.spotify.token_store.TokenStore
 import com.shabinder.common.utils.globalJson
+import com.shabinder.common.utils.removeIllegalChars
 import io.ktor.client.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class SpotifyProvider(
     private val tokenStore: TokenStore,
@@ -84,20 +91,114 @@ class SpotifyProvider(
             )
         }
 
-        try {
-            spotifySearch(
-                type,
-                link
-            )
-        } catch (e: Exception) {
-            e.printStackTrace()
-            // Try Reinitialising Client // Handle 401 Token Expiry ,etc Exceptions
+        val apiResult = runCatching {
+            spotifySearch(type, link)
+        }.recoverCatching {
             authenticateSpotifyClient(true)
+            spotifySearch(type, link)
+        }.getOrNull()
 
-            spotifySearch(
-                type,
-                link
-            )
+        if (apiResult != null && apiResult.title.isNotBlank() && apiResult.title != "null" && apiResult.trackList.isNotEmpty()) {
+            apiResult
+        } else {
+            logger.d { "Spotify Web API unavailable/rate-limited; falling back to Spotify embed metadata" }
+            fetchFromSpotifyEmbed(type, link)
+        }
+    }
+
+    private suspend fun fetchFromSpotifyEmbed(
+        type: String,
+        id: String
+    ): PlatformQueryResult {
+        val html = createHttpClient().use { client ->
+            client.get("${corsApi}https://open.spotify.com/embed/$type/$id").bodyAsText()
+        }
+        val jsonStr = Regex("""<script id="__NEXT_DATA__" type="application/json">(.*?)</script>""")
+            .find(html)?.groupValues?.getOrNull(1)
+            ?: throw SpotiFlyerException.LinkInvalid("Failed to fetch Spotify metadata for $id")
+        val root = globalJson.parseToJsonElement(jsonStr).jsonObject
+        val entity = root["props"]?.jsonObject
+            ?.get("pageProps")?.jsonObject
+            ?.get("state")?.jsonObject
+            ?.get("data")?.jsonObject
+            ?.get("entity")?.jsonObject
+            ?: throw SpotiFlyerException.LinkInvalid("Spotify embed entity missing for $id")
+
+        val cover = entity["coverArt"]?.jsonObject
+            ?.get("sources")?.jsonArray
+            ?.firstOrNull()?.jsonObject
+            ?.get("url")?.jsonPrimitive?.contentOrNull.orEmpty()
+
+        return when (type) {
+            "track" -> {
+                val trackTitle = entity["name"]?.jsonPrimitive?.contentOrNull
+                    ?: entity["title"]?.jsonPrimitive?.contentOrNull
+                    ?: throw SpotiFlyerException.LinkInvalid("Spotify track title missing for $id")
+                val artists = entity["artists"]?.jsonArray
+                    ?.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
+                    .orEmpty()
+                val durationSec = (entity["duration"]?.jsonPrimitive?.intOrNull ?: 0) / 1000
+                PlatformQueryResult(
+                    folderType = "Tracks",
+                    subFolder = "",
+                    title = trackTitle,
+                    coverUrl = cover,
+                    trackList = listOf(
+                        TrackDetails(
+                            title = trackTitle,
+                            artists = artists,
+                            durationSec = durationSec,
+                            albumArtPath = fileManager.getImageCachePath(cover),
+                            source = Source.Spotify,
+                            albumArtURL = cover,
+                            downloaded = if (fileManager.isPresent(
+                                    fileManager.finalOutputDir(trackTitle, "Tracks", "", fileManager.defaultDir())
+                                )
+                            ) DownloadStatus.Downloaded else DownloadStatus.NotDownloaded,
+                            outputFilePath = fileManager.finalOutputDir(trackTitle, "Tracks", "", fileManager.defaultDir())
+                        )
+                    ),
+                    source = Source.Spotify
+                )
+            }
+            "album", "playlist" -> {
+                val folderType = if (type == "album") "Albums" else "Playlists"
+                val collectionTitle = entity["title"]?.jsonPrimitive?.contentOrNull
+                    ?: entity["name"]?.jsonPrimitive?.contentOrNull
+                    ?: id
+                val subFolder = removeIllegalChars(collectionTitle)
+                val tracks = entity["trackList"]?.jsonArray.orEmpty().mapNotNull { item ->
+                    val obj = item.jsonObject
+                    val tTitle = obj["title"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                    val artists = obj["subtitle"]?.jsonPrimitive?.contentOrNull
+                        ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                        .orEmpty()
+                    val durationSec = (obj["duration"]?.jsonPrimitive?.intOrNull ?: 0) / 1000
+                    TrackDetails(
+                        title = tTitle,
+                        artists = artists,
+                        albumName = if (type == "album") collectionTitle else null,
+                        durationSec = durationSec,
+                        albumArtPath = fileManager.getImageCachePath(cover),
+                        source = Source.Spotify,
+                        albumArtURL = cover,
+                        downloaded = if (fileManager.isPresent(
+                                fileManager.finalOutputDir(tTitle, folderType, subFolder, fileManager.defaultDir())
+                            )
+                        ) DownloadStatus.Downloaded else DownloadStatus.NotDownloaded,
+                        outputFilePath = fileManager.finalOutputDir(tTitle, folderType, subFolder, fileManager.defaultDir())
+                    )
+                }
+                PlatformQueryResult(
+                    folderType = folderType,
+                    subFolder = subFolder,
+                    title = collectionTitle,
+                    coverUrl = cover,
+                    trackList = tracks,
+                    source = Source.Spotify
+                )
+            }
+            else -> throw SpotiFlyerException.FeatureNotImplementedYet()
         }
     }
 
