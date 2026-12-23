@@ -11,10 +11,10 @@ import com.shabinder.common.providers.spotify.requests.SpotifyRequests
 import com.shabinder.common.providers.spotify.requests.authenticateSpotify
 import com.shabinder.common.utils.globalJson
 import io.ktor.client.*
-import io.ktor.client.features.*
-import io.ktor.client.features.json.*
-import io.ktor.client.features.json.serializer.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
+import io.ktor.serialization.kotlinx.json.*
 
 object SpotifyUtils {
 
@@ -37,8 +37,8 @@ object SpotifyUtils {
                 defaultRequest {
                     header("Authorization", "Bearer $token")
                 }
-                install(JsonFeature) {
-                    serializer = KotlinxSerializer(globalJson)
+                install(ContentNegotiation) {
+                    json(globalJson)
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.shabinder.common.providers.placeholders
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.StaticConfig
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.core_components.picture.Picture
 import com.shabinder.common.database.getLogger
@@ -9,7 +10,7 @@ import com.shabinder.common.models.event.coroutines.SuspendableEvent
 import com.shabinder.database.Database
 
 val FileManagerPlaceholder = object : FileManager {
-    override val logger: Kermit = Kermit(getLogger())
+    override val logger: Logger = Logger(StaticConfig(logWriterList = listOf(getLogger())))
     override val preferenceManager = PreferenceManagerPlaceholder
     override val mediaConverter = MediaConverterPlaceholder
 
