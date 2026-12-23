@@ -16,6 +16,7 @@ Grab the latest installer for your device from the [**Releases Page**](https://g
 |---|---|---|
 | **Android** | `SonicFetch-android.apk` | Download and tap to install (enable *"Install unknown apps"* if prompted). |
 | **Windows** | `SonicFetch-*.exe` / `.msi` | Double-click to run the installer. Creates a Start Menu & Desktop shortcut. **No Java required.** |
+| **Linux (All Distros)** | `install-linux.sh` | Run `curl -fsSL https://raw.githubusercontent.com/gskumar-lab/sonicfetch/main/scripts/install-linux.sh \| bash` (auto-installs `ffmpeg`, `yt-dlp`, app & desktop entry). |
 | **Linux (Debian/Ubuntu)** | `SonicFetch-*.deb` | Double-click in your software center or run `sudo apt install ./SonicFetch-*.deb`. |
 | **Linux (Portable)** | `SonicFetch-linux-x64-portable.tar.gz` | Extract and run `./bin/SonicFetch`. |
 
