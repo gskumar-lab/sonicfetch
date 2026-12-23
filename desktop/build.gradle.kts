@@ -75,8 +75,9 @@ compose.desktop {
         description = "Music Downloader for Spotify, Gaana, Jio Saavn, Youtube Music."
         nativeDistributions {
             modules("java.sql", "java.security.jgss", "jdk.crypto.ec")
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.AppImage)
             packageName = "SonicFetch"
+            packageVersion = Versions.versionName
             copyright = "© 2026 SonicFetch Contributors"
             vendor = "SonicFetch"
 
@@ -87,13 +88,17 @@ compose.desktop {
             }
             windows {
                 iconFile.set(iconsRoot.resolve("spotiflyer.ico"))
-                // Wondering what the heck is this? See : https://wixtoolset.org/documentation/manual/v3/howtos/general/generate_guids.html
-                // https://www.guidgen.com/
                 upgradeUuid = "50dac393-a24f-48a6-89c6-9218b24a5291"
                 menuGroup = packageName
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true
             }
             linux {
                 iconFile.set(iconsRoot.resolve("spotiflyer.png"))
+                shortcut = true
+                menuGroup = packageName
+                appCategory = "AudioVideo"
             }
         }
     }
