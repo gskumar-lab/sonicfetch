@@ -49,7 +49,7 @@ android {
     }
 
     compileSdk = Versions.compileSdkVersion
-    buildToolsVersion = "30.0.3"
+    buildToolsVersion = "34.0.0"
 
     defaultConfig {
         applicationId = "com.shabinder.spotiflyer"
@@ -57,7 +57,6 @@ android {
         targetSdk = Versions.targetSdkVersion
         versionCode = Versions.versionCode
         versionName = Versions.versionName
-        ndkVersion = "21.4.7075529"
     }
     buildTypes {
         getByName("release") {
@@ -121,7 +120,6 @@ dependencies {
             implementation(ktor)
             implementation(mviKotlin)
             implementation(androidx.lifecycle)
-            implementation(accompanist.inset)
         }
 
         // Test

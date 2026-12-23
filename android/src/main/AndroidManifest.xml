@@ -60,6 +60,7 @@
         tools:targetApi="q">
         <activity
             android:name=".ui.SplashScreenActivity"
+            android:exported="true"
             android:theme="@style/SplashTheme"
             android:hardwareAccelerated="true"
             >
@@ -70,6 +71,7 @@
         </activity>
 
         <activity android:name=".MainActivity"
+            android:exported="true"
             android:launchMode="singleTask"
             android:hardwareAccelerated="true"
             android:theme="@style/Theme.SpotiFlyer"
@@ -83,6 +85,7 @@
 
         <service android:name=".service.ForegroundService"/>
         <service android:name="org.openudid.OpenUDID_service"
+            android:exported="true"
             tools:ignore="ExportedService,IntentFilterExportedReceiver">
             <intent-filter>
                 <action android:name="org.openudid.GETUDID" />

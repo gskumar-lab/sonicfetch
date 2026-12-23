@@ -31,7 +31,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.core_components.file_manager.downloadFile
 import com.shabinder.common.core_components.parallel_executor.ParallelExecutor
@@ -175,7 +175,7 @@ class ForegroundService : LifecycleService() {
         httpClient.downloadFile(url).collect {
             when (it) {
                 is DownloadResult.Error -> {
-                    logger.d(TAG) { it.message }
+                    logger.d(tag = TAG) { it.message }
                     failed++
                     trackStatusFlowMap[track.title] =
                         DownloadStatus.Failed(it.cause ?: Exception(it.message))
@@ -231,7 +231,7 @@ class ForegroundService : LifecycleService() {
                                     )
                                 )
                             }
-                            logger.d(TAG) { "${track.title} Download Completed" }
+                            logger.d(tag = TAG) { "${track.title} Download Completed" }
                             downloaded++
                         }.failure { error ->
                             error.printStackTrace()
@@ -247,7 +247,7 @@ class ForegroundService : LifecycleService() {
     }
 
     private fun releaseWakeLock() {
-        logger.d(TAG) { "Releasing Wake Lock" }
+        logger.d(tag = TAG) { "Releasing Wake Lock" }
         try {
             wakeLock?.let {
                 if (it.isHeld) {
@@ -255,7 +255,7 @@ class ForegroundService : LifecycleService() {
                 }
             }
         } catch (e: Exception) {
-            logger.d(TAG) { "Service stopped without being started: ${e.message}" }
+            logger.d(tag = TAG) { "Service stopped without being started: ${e.message}" }
         }
         isServiceStarted = false
     }
@@ -279,7 +279,7 @@ class ForegroundService : LifecycleService() {
     * */
     private fun killService() {
         lifecycleScope.launch {
-            logger.d(TAG) { "Killing Self" }
+            logger.d(tag = TAG) { "Killing Self" }
             resetVar()
             messageList = messageList.getEmpty().apply {
                 set(index = 0, Message(Strings.cleaningAndExiting(), DownloadStatus.NotDownloaded))
@@ -312,7 +312,7 @@ class ForegroundService : LifecycleService() {
 
     private fun createNotification(): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID).run {
-            setSmallIcon(R.drawable.ic_download_arrow)
+            setSmallIcon(com.shabinder.common.models.R.drawable.ic_download_arrow)
             setContentTitle("${Strings.total()}: $total  ${Strings.completed()}:$converted  ${Strings.failed()}:$failed")
             setSilent(true)
             setProgress(total, failed + converted, false)
@@ -325,7 +325,7 @@ class ForegroundService : LifecycleService() {
                     addLine(messageList[messageList.size - 5].asString())
                 }
             )
-            addAction(R.drawable.ic_round_cancel_24, Strings.exit(), cancelIntent)
+            addAction(com.shabinder.common.models.R.drawable.ic_round_cancel_24, Strings.exit(), cancelIntent)
             build()
         }
 

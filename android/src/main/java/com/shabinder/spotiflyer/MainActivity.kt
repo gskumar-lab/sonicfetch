@@ -49,10 +49,11 @@ import com.arkivanov.mvikotlin.logging.store.LoggingStoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import com.codekidlabs.storagechooser.R
 import com.codekidlabs.storagechooser.StorageChooser
-import com.google.accompanist.insets.ProvideWindowInsets
-import com.google.accompanist.insets.navigationBarsPadding
-import com.google.accompanist.insets.statusBarsHeight
-import com.google.accompanist.insets.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import com.shabinder.common.core_components.ConnectionLiveData
 import com.shabinder.common.core_components.analytics.AnalyticsManager
 import com.shabinder.common.core_components.file_manager.FileManager
@@ -114,7 +115,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             SpotiFlyerTheme {
                 Surface(contentColor = colorOffWhite) {
-                    ProvideWindowInsets {
                         permissionGranted = remember { mutableStateOf(true) }
                         val view = LocalView.current
 
@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
                             )
                             Spacer(
                                 Modifier
-                                    .statusBarsHeight()
+                                    .windowInsetsTopHeight(WindowInsets.statusBars)
                                     .fillMaxWidth()
                                     .background(MaterialTheme.colors.background.copy(alpha = 0.65f))
                             )
@@ -161,7 +161,6 @@ class MainActivity : ComponentActivity() {
                                 askForAnalyticsPermission = true
                             }
                         }
-                    }
                 }
             }
         }
@@ -256,7 +255,7 @@ class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -427,7 +426,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntentFromExternalActivity(intent)
     }

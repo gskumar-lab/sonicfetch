@@ -32,8 +32,8 @@ object Versions {
 
     // Android
     const val minSdkVersion = 21
-    const val compileSdkVersion = 31
-    const val targetSdkVersion = 29
+    const val compileSdkVersion = 34
+    const val targetSdkVersion = 34
 }
 
 object HostOS {

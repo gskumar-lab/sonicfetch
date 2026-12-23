@@ -7,7 +7,7 @@ android {
     namespace = "bravobit.nl.ffmpegandroid"
     //ndkVersion "22.0.7026061"
     compileSdk = Versions.compileSdkVersion
-    buildToolsVersion = "30.0.3"
+    buildToolsVersion = "34.0.0"
 
     defaultConfig {
         consumerProguardFile("proguard-rules.pro")
@@ -31,8 +31,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     packagingOptions {
