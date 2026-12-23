@@ -26,7 +26,7 @@ import java.io.File
 @Suppress("RedundantNullableReturnType")
 actual fun databaseModule() = module {
     single {
-        val databasePath = File(System.getProperty("user.home") + File.separator + "SpotiFlyer" + File.separator + "Database", "Database.db")
+        val databasePath = File(System.getProperty("user.home") + File.separator + "SonicFetch" + File.separator + "Database", "Database.db")
         databasePath.parentFile.mkdirs()
         val driver = JdbcSqliteDriver(url = "jdbc:sqlite:${databasePath.absolutePath}")
             .also { Database.Schema.create(it) }

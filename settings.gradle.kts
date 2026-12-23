@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "spotiflyer"
+rootProject.name = "sonicfetch"
 
 include(
     ":common:database",

@@ -76,13 +76,13 @@ compose.desktop {
         nativeDistributions {
             modules("java.sql", "java.security.jgss", "jdk.crypto.ec")
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "SpotiFlyer"
-            copyright = "© 2021 Shabinder. All rights reserved."
-            vendor = "Shabinder"
+            packageName = "SonicFetch"
+            copyright = "© 2026 SonicFetch Contributors"
+            vendor = "SonicFetch"
 
             val iconsRoot = project.file("src/jvmMain/resources/drawable")
             macOS {
-                bundleID = "com.shabinder.spotiflyer"
+                bundleID = "com.sonicfetch.app"
                 iconFile.set(iconsRoot.resolve("spotiflyer.icns"))
             }
             windows {

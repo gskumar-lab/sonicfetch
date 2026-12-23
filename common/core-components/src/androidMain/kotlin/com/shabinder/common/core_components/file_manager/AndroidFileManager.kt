@@ -74,7 +74,7 @@ class AndroidFileManager(
 
     // fun call in order to always access Updated Value
     override fun defaultDir(): String = (preferenceManager.downloadDir ?: defaultBaseDir) +
-            File.separator + "SpotiFlyer" + File.separator
+            File.separator + "SonicFetch" + File.separator
 
     override fun isPresent(path: String): Boolean = File(path).exists()
 

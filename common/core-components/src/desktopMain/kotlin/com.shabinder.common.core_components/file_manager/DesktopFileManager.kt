@@ -78,12 +78,12 @@ class DesktopFileManager(
     override fun fileSeparator(): String = File.separator
 
     override fun imageCacheDir(): String = System.getProperty("user.home") +
-            fileSeparator() + "SpotiFlyer/.images" + fileSeparator()
+            fileSeparator() + "SonicFetch/.images" + fileSeparator()
 
     private val defaultBaseDir = System.getProperty("user.home")
 
     override fun defaultDir(): String = (preferenceManager.downloadDir ?: defaultBaseDir) + fileSeparator() +
-            "SpotiFlyer" + fileSeparator()
+            "SonicFetch" + fileSeparator()
 
     override fun isPresent(path: String): Boolean = File(path).exists()
 

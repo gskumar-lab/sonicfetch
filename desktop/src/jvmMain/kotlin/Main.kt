@@ -72,7 +72,7 @@ fun main() {
     val rootComponent = spotiFlyerRoot(DefaultComponentContext(lifecycle))
     val windowState = WindowState(width = 450.dp, height = 800.dp)
     singleWindowApplication(
-        title = "SpotiFlyer",
+        title = "SonicFetch",
         state = windowState,
         icon = BitmapPainter(useResource("drawable/spotiflyer.png", ::loadImageBitmap))
     ) {
@@ -159,7 +159,7 @@ private fun spotiFlyerRoot(componentContext: ComponentContext): SpotiFlyerRoot =
                     openLink("https://razorpay.com/payment-button/pl_GnKuuDBdBu0ank/view/?utm_source=payment_button&utm_medium=button&utm_campaign=payment_button")
                 }
 
-                override fun shareApp() = openLink("https://github.com/Shabinder/SpotiFlyer")
+                override fun shareApp() = openLink("https://github.com/gskumar-lab/sonicfetch")
                 override fun copyToClipboard(text: String) {
                     val data = StringSelection(text)
                     val cb: Clipboard = Toolkit.getDefaultToolkit().systemClipboard

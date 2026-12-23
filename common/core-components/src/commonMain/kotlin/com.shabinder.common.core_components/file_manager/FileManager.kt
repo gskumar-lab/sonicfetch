@@ -83,7 +83,7 @@ interface FileManager {
 * */
 fun FileManager.createDirectories() {
     try {
-        if (!defaultDir().contains("null${fileSeparator()}SpotiFlyer")) {
+        if (!defaultDir().contains("null${fileSeparator()}SonicFetch")) {
             createDirectory(defaultDir())
             createDirectory(imageCacheDir())
             createDirectory(defaultDir() + "Tracks" + fileSeparator())

@@ -52,7 +52,7 @@ android {
     buildToolsVersion = "34.0.0"
 
     defaultConfig {
-        applicationId = "com.shabinder.spotiflyer"
+        applicationId = "com.sonicfetch.app"
         minSdk = Versions.minSdkVersion
         targetSdk = Versions.targetSdkVersion
         versionCode = Versions.versionCode
