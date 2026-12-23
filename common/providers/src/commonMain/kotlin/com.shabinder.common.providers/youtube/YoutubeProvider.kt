@@ -27,26 +27,16 @@ import com.shabinder.common.models.TrackDetails
 import com.shabinder.common.models.event.coroutines.SuspendableEvent
 import com.shabinder.common.models.spotify.Source
 import com.shabinder.common.utils.removeIllegalChars
-import io.github.shabinder.YoutubeDownloader
-import io.github.shabinder.models.Extension
-import io.github.shabinder.models.YoutubeVideo
-import io.github.shabinder.models.formats.Format
-import io.github.shabinder.models.quality.AudioQuality
+import com.shabinder.common.models.AudioQuality as Quality
 import io.ktor.client.HttpClient
 import io.ktor.client.request.prepareGet
-import io.ktor.client.statement.HttpStatement
 import io.ktor.http.HttpStatusCode
-import com.shabinder.common.models.AudioQuality as Quality
 
 class YoutubeProvider(
     private val httpClient: HttpClient,
     private val logger: Kermit,
     private val fileManager: FileManager,
 ) {
-    val ytDownloader: YoutubeDownloader = YoutubeDownloader(
-        enableCORSProxy = true,
-        CORSProxyAddress = "https://cors.spotiflyer.ml/cors/"
-    )
 
     /*
     * YT Album Art Schema
@@ -102,9 +92,8 @@ class YoutubeProvider(
             trackList = listOf(),
             Source.YouTube
         ).apply {
-            val playlist = ytDownloader.getPlaylist(searchId)
-            val playlistDetails = playlist.details
-            val name = playlistDetails.title
+            val playlist = extractYoutubePlaylist(searchId)
+            val name = playlist.title
             subFolder = removeIllegalChars(name)
             val videos = playlist.videos
 
@@ -116,15 +105,15 @@ class YoutubeProvider(
             trackList = videos.map {
                 val imageURL = "https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg"
                 TrackDetails(
-                    title = it.title ?: "N/A",
-                    artists = listOf(it.author ?: "N/A"),
-                    durationSec = it.lengthSeconds,
+                    title = it.title,
+                    artists = listOf(it.author),
+                    durationSec = it.durationSec,
                     albumArtPath = fileManager.getImageCachePath(imageURL),
                     source = Source.YouTube,
                     albumArtURL = imageURL,
                     downloaded = if (fileManager.isPresent(
                             fileManager.finalOutputDir(
-                                itemName = it.title ?: "N/A",
+                                itemName = it.title,
                                 type = folderType,
                                 subFolder = subFolder,
                                 fileManager.defaultDir()
@@ -136,7 +125,7 @@ class YoutubeProvider(
                         DownloadStatus.NotDownloaded
                     },
                     outputFilePath = fileManager.finalOutputDir(
-                        it.title ?: "N/A",
+                        it.title,
                         folderType,
                         subFolder,
                         fileManager.defaultDir()/*,".m4a"*/
@@ -159,17 +148,15 @@ class YoutubeProvider(
             trackList = listOf(),
             Source.YouTube
         ).apply {
-            val video = ytDownloader.getVideo(searchId)
+            val detail = extractYoutubeVideo(searchId)
             coverUrl = "https://i.ytimg.com/vi/$searchId/hqdefault.jpg"
-            val detail = video.videoDetails
-            val name = detail.title?.replace(detail.author?.toUpperCase() ?: "", "", true)
-                ?: detail.title ?: ""
-            // logger.i{ detail.toString() }
+            val name = detail.title.replace(detail.author.uppercase(), "", true)
+                .ifBlank { detail.title }
             trackList = listOf(
                 TrackDetails(
                     title = name,
-                    artists = listOf(detail.author ?: "N/A"),
-                    durationSec = detail.lengthSeconds,
+                    artists = listOf(detail.author),
+                    durationSec = detail.durationSec,
                     albumArtPath = fileManager.getImageCachePath(coverUrl),
                     source = Source.YouTube,
                     albumArtURL = coverUrl,
@@ -200,41 +187,18 @@ class YoutubeProvider(
     }
 
     suspend fun fetchVideoM4aLink(videoId: String, retryCount: Int = 3): Pair<String, Quality> {
-        @Suppress("NAME_SHADOWING")
-        var retryCount = retryCount
-        var validM4aLink: String? = null
-        var audioQuality: Quality = Quality.KBPS128
-
-        val ex = SpotiFlyerException.DownloadLinkFetchFailed("Manual Extraction Failed for VideoID: $videoId")
-        while (validM4aLink.isNullOrEmpty() && retryCount > 0) {
-            val m4aLink = ytDownloader.getVideo(videoId).getM4aLink()?.also {
-                audioQuality =
-                    if (it.bitrate > 160_000) Quality.KBPS192 else Quality.KBPS128
-            }?.url
-                ?: throw ex
-
-            if (validateLink(m4aLink)) {
-                validM4aLink = m4aLink
+        var remaining = retryCount
+        var lastError: Throwable? = null
+        while (remaining > 0) {
+            try {
+                return extractYoutubeAudioUrl(videoId)
+            } catch (t: Throwable) {
+                lastError = t
+                remaining--
             }
-            retryCount--
         }
-
-        if (validM4aLink.isNullOrBlank())
-            throw ex
-
-        return validM4aLink to audioQuality
-    }
-
-    private suspend fun validateLink(link: String): Boolean {
-        var status = HttpStatusCode.BadRequest
-        httpClient.prepareGet(link).execute { res -> status = res.status }
-        return status == HttpStatusCode.OK
-    }
-
-    private fun YoutubeVideo.getM4aLink(): Format? {
-        return getAudioWithQuality(AudioQuality.high).firstOrNull { it.extension == Extension.M4A }
-            ?: getAudioWithQuality(AudioQuality.medium).firstOrNull { it.extension == Extension.M4A }
-            ?: getAudioWithQuality(AudioQuality.low).firstOrNull { it.extension == Extension.M4A }
+        throw lastError
+            ?: SpotiFlyerException.DownloadLinkFetchFailed("Manual Extraction Failed for VideoID: $videoId")
     }
 }
 
