@@ -16,10 +16,10 @@
 
 package com.shabinder.common.database
 
-import co.touchlab.kermit.LogcatLogger
-import co.touchlab.kermit.Logger
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.platformLogWriter
 import com.shabinder.database.Database
-import com.squareup.sqldelight.android.AndroidSqliteDriver
 import org.koin.dsl.module
 
 @Suppress("RedundantNullableReturnType")
@@ -29,4 +29,4 @@ actual fun databaseModule() = module {
         SpotiFlyerDatabase(Database(driver))
     }
 }
-actual fun getLogger(): Logger = LogcatLogger()
+actual fun getLogger(): LogWriter = platformLogWriter()

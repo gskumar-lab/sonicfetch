@@ -16,7 +16,7 @@
 
 package com.shabinder.common.providers.spotify.token_store
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.database.TokenDBQueries
 import com.shabinder.common.models.spotify.TokenData

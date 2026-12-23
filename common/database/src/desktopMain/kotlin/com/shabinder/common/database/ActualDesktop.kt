@@ -16,10 +16,10 @@
 
 package com.shabinder.common.database
 
-import co.touchlab.kermit.CommonLogger
-import co.touchlab.kermit.Logger
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.platformLogWriter
 import com.shabinder.database.Database
-import com.squareup.sqldelight.sqlite.driver.JdbcSqliteDriver
 import org.koin.dsl.module
 import java.io.File
 
@@ -33,4 +33,4 @@ actual fun databaseModule() = module {
         SpotiFlyerDatabase(Database(driver))
     }
 }
-actual fun getLogger(): Logger = CommonLogger()
+actual fun getLogger(): LogWriter = platformLogWriter()

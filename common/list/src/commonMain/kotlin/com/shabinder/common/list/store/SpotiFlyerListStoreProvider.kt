@@ -19,7 +19,8 @@ package com.shabinder.common.list.store
 import com.arkivanov.mvikotlin.core.store.Reducer
 import com.arkivanov.mvikotlin.core.store.SimpleBootstrapper
 import com.arkivanov.mvikotlin.core.store.Store
-import com.arkivanov.mvikotlin.extensions.coroutines.SuspendExecutor
+import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
+import kotlinx.coroutines.launch
 import com.shabinder.common.list.SpotiFlyerList
 import com.shabinder.common.list.SpotiFlyerList.State
 import com.shabinder.common.list.store.SpotiFlyerListStore.Intent
@@ -59,91 +60,95 @@ internal class SpotiFlyerListStoreProvider(dependencies: SpotiFlyerList.Dependen
         data class AskForSupport(val isAllowed: Boolean) : Result()
     }
 
-    private inner class ExecutorImpl : SuspendExecutor<Intent, Unit, State, Result, Nothing>() {
+    private inner class ExecutorImpl : CoroutineExecutor<Intent, Unit, State, Result, Nothing>() {
 
-        override suspend fun executeAction(action: Unit, getState: () -> State) {
-            executeIntent(Intent.SearchLink(link), getState)
-            runOnDefault {
-                fileManager.db?.downloadRecordDatabaseQueries?.getLastInsertId()
-                    ?.executeAsOneOrNull()?.also {
-                        // See if It's Time we can request for support for maintaining this project or not
-                        fetchQuery.logger.d(
-                            message = { "Database List Last ID: $it" },
-                            tag = "Database Last ID"
-                        )
-                        val offset = preferenceManager.getDonationOffset
-                        dispatchOnMain(
-                            Result.AskForSupport(
-                                // Every 3rd Interval or After some offset
-                                isAllowed = offset < 4 && (it % offset == 0L)
+        override fun executeAction(action: Unit) {
+            executeIntent(Intent.SearchLink(link))
+            scope.launch {
+                runOnDefault {
+                    fileManager.db?.downloadRecordDatabaseQueries?.getLastInsertId()
+                        ?.executeAsOneOrNull()?.also {
+                            // See if It's Time we can request for support for maintaining this project or not
+                            fetchQuery.logger.d(
+                                message = { "Database List Last ID: $it" },
+                                tag = "Database Last ID"
                             )
-                        )
-                    }
+                            val offset = preferenceManager.getDonationOffset
+                            dispatchOnMain(
+                                Result.AskForSupport(
+                                    // Every 3rd Interval or After some offset
+                                    isAllowed = offset < 4 && (it % offset == 0L)
+                                )
+                            )
+                        }
 
-                downloadProgressFlow.collect { map ->
-                    // logger.d(map.size.toString(), "ListStore: flow Updated")
-                    getState().trackList.updateTracksStatuses(map).also {
-                        if (it.isNotEmpty())
-                            dispatchOnMain(Result.UpdateTrackList(it))
+                    downloadProgressFlow.collect { map ->
+                        // logger.d(map.size.toString(), "ListStore: flow Updated")
+                        state().trackList.updateTracksStatuses(map).also {
+                            if (it.isNotEmpty())
+                                dispatchOnMain(Result.UpdateTrackList(it))
+                        }
                     }
                 }
             }
         }
 
-        override suspend fun executeIntent(intent: Intent, getState: () -> State) {
-            withContext(Dispatchers.Default) {
-                when (intent) {
-                    is Intent.SearchLink -> {
-                        val resp = fetchQuery.query(link)
-                        resp.fold(
-                            success = { result ->
-                                result.trackList =
-                                    result.trackList.toMutableList()
-                                        .updateTracksStatuses(
-                                            downloadProgressFlow.replayCache.getOrElse(0) { hashMapOf() }
-                                        )
+        override fun executeIntent(intent: Intent) {
+            scope.launch {
+                withContext(Dispatchers.Default) {
+                    when (intent) {
+                        is Intent.SearchLink -> {
+                            val resp = fetchQuery.query(link)
+                            resp.fold(
+                                success = { result ->
+                                    result.trackList =
+                                        result.trackList.toMutableList()
+                                            .updateTracksStatuses(
+                                                downloadProgressFlow.replayCache.getOrElse(0) { hashMapOf() }
+                                            )
 
-                                dispatchOnMain(
-                                    (Result.ResultFetched(
-                                        result,
-                                        result.trackList
-                                    ))
-                                )
-                                executeIntent(Intent.RefreshTracksStatuses, getState)
-                            },
-                            failure = {
-                                dispatchOnMain(Result.ErrorOccurred(it))
-                            }
-                        )
-                    }
-
-                    is Intent.StartDownloadAll -> {
-                        val list = intent.trackList.map {
-                            if (it.downloaded is DownloadStatus.NotDownloaded || it.downloaded is DownloadStatus.Failed)
-                                return@map it.copy(downloaded = DownloadStatus.Queued)
-                            it
-                        }
-                        dispatchOnMain(
-                            Result.UpdateTrackList(
-                                list.updateTracksStatuses(
-                                    downloadProgressFlow.replayCache.getOrElse(
-                                        0
-                                    ) { hashMapOf() })
+                                    dispatchOnMain(
+                                        (Result.ResultFetched(
+                                            result,
+                                            result.trackList
+                                        ))
+                                    )
+                                    executeIntent(Intent.RefreshTracksStatuses)
+                                },
+                                failure = {
+                                    dispatchOnMain(Result.ErrorOccurred(it))
+                                }
                             )
-                        )
+                        }
 
-                        val finalList =
-                            intent.trackList.filter { it.downloaded == DownloadStatus.NotDownloaded }
-                        if (finalList.isEmpty()) Actions.instance.showPopUpMessage("All Songs are Processed")
-                        else downloadTracks(finalList, fetchQuery, fileManager)
+                        is Intent.StartDownloadAll -> {
+                            val list = intent.trackList.map {
+                                if (it.downloaded is DownloadStatus.NotDownloaded || it.downloaded is DownloadStatus.Failed)
+                                    return@map it.copy(downloaded = DownloadStatus.Queued)
+                                it
+                            }
+                            dispatchOnMain(
+                                Result.UpdateTrackList(
+                                    list.updateTracksStatuses(
+                                        downloadProgressFlow.replayCache.getOrElse(
+                                            0
+                                        ) { hashMapOf() })
+                                )
+                            )
+
+                            val finalList =
+                                intent.trackList.filter { it.downloaded == DownloadStatus.NotDownloaded }
+                            if (finalList.isEmpty()) Actions.instance.showPopUpMessage("All Songs are Processed")
+                            else downloadTracks(finalList, fetchQuery, fileManager)
+                        }
+
+                        is Intent.StartDownload -> {
+                            dispatchOnMain(Result.UpdateTrackItem(intent.track.copy(downloaded = DownloadStatus.Queued)))
+                            downloadTracks(listOf(intent.track), fetchQuery, fileManager)
+                        }
+
+                        is Intent.RefreshTracksStatuses -> Actions.instance.queryActiveTracks()
                     }
-
-                    is Intent.StartDownload -> {
-                        dispatchOnMain(Result.UpdateTrackItem(intent.track.copy(downloaded = DownloadStatus.Queued)))
-                        downloadTracks(listOf(intent.track), fetchQuery, fileManager)
-                    }
-
-                    is Intent.RefreshTracksStatuses -> Actions.instance.queryActiveTracks()
                 }
             }
         }

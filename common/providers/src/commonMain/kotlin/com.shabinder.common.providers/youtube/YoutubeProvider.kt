@@ -16,7 +16,7 @@
 
 package com.shabinder.common.providers.youtube
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.core_components.file_manager.finalOutputDir
 import com.shabinder.common.core_components.file_manager.getImageCachePath
@@ -33,7 +33,7 @@ import io.github.shabinder.models.YoutubeVideo
 import io.github.shabinder.models.formats.Format
 import io.github.shabinder.models.quality.AudioQuality
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpStatement
 import io.ktor.http.HttpStatusCode
 import com.shabinder.common.models.AudioQuality as Quality
@@ -227,7 +227,7 @@ class YoutubeProvider(
 
     private suspend fun validateLink(link: String): Boolean {
         var status = HttpStatusCode.BadRequest
-        httpClient.get<HttpStatement>(link).execute { res -> status = res.status }
+        httpClient.prepareGet(link).execute { res -> status = res.status }
         return status == HttpStatusCode.OK
     }
 

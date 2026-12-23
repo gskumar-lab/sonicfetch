@@ -18,7 +18,7 @@ package com.shabinder.common.core_components.file_manager
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.github.kokorin.jaffree.JaffreeException
 import com.mpatric.mp3agic.InvalidDataException
 import com.mpatric.mp3agic.Mp3File

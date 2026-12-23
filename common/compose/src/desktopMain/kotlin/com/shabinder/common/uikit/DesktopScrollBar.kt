@@ -2,7 +2,7 @@ package com.shabinder.common.uikit
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.ScrollbarAdapter
+import androidx.compose.foundation.v2.ScrollbarAdapter
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,9 +28,10 @@ actual fun rememberScrollbarAdapter(
 @Composable
 actual fun rememberScrollbarAdapter(
     scrollState: ScrollState
-): ScrollbarAdapter = remember(scrollState) {
-    ScrollbarAdapter(scrollState)
-}
+): ScrollbarAdapter =
+    androidx.compose.foundation.rememberScrollbarAdapter(
+        scrollState = scrollState,
+    )
 
 @Composable
 actual fun VerticalScrollbar(

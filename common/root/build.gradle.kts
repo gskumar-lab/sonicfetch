@@ -19,6 +19,7 @@ plugins {
     id("multiplatform-setup")
     id("multiplatform-setup-test")
     id("kotlin-parcelize")
+    kotlin("plugin.serialization")
 }
 
 fun org.jetbrains.kotlin.gradle.dsl.KotlinNativeBinaryContainer.generateFramework() {

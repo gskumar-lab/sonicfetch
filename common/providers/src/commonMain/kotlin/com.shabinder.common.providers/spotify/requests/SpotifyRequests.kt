@@ -25,6 +25,7 @@ import com.shabinder.common.models.spotify.Track
 import io.github.shabinder.TargetPlatforms
 import io.github.shabinder.activePlatform
 import io.ktor.client.*
+import io.ktor.client.call.*
 import io.ktor.client.request.*
 
 private val BASE_URL get() = "${corsApi}https://api.spotify.com/v1"
@@ -37,7 +38,7 @@ interface SpotifyRequests {
     suspend fun authenticateSpotifyClient(override: Boolean = activePlatform is TargetPlatforms.Js)
 
     suspend fun getPlaylist(playlistID: String): Playlist {
-        return httpClient.get("$BASE_URL/playlists/$playlistID")
+        return httpClient.get("$BASE_URL/playlists/$playlistID").body()
     }
 
     suspend fun getPlaylistTracks(
@@ -45,26 +46,26 @@ interface SpotifyRequests {
         offset: Int = 0,
         limit: Int = 100
     ): PagingObjectPlaylistTrack {
-        return httpClient.get("$BASE_URL/playlists/$playlistID/tracks?offset=$offset&limit=$limit")
+        return httpClient.get("$BASE_URL/playlists/$playlistID/tracks?offset=$offset&limit=$limit").body()
     }
 
     suspend fun getTrack(id: String?): Track {
-        return httpClient.get("$BASE_URL/tracks/$id")
+        return httpClient.get("$BASE_URL/tracks/$id").body()
     }
 
     suspend fun getEpisode(id: String?): Track {
-        return httpClient.get("$BASE_URL/episodes/$id")
+        return httpClient.get("$BASE_URL/episodes/$id").body()
     }
 
     suspend fun getShow(id: String?): Track {
-        return httpClient.get("$BASE_URL/shows/$id")
+        return httpClient.get("$BASE_URL/shows/$id").body()
     }
 
     suspend fun getAlbum(id: String): Album {
-        return httpClient.get("$BASE_URL/albums/$id")
+        return httpClient.get("$BASE_URL/albums/$id").body()
     }
 
     suspend fun getResponse(url: String): String {
-        return httpClient.get(url)
+        return httpClient.get(url).body()
     }
 }

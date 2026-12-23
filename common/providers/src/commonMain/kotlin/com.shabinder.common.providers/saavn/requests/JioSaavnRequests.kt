@@ -1,6 +1,6 @@
 package com.shabinder.common.providers.saavn.requests
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.models.AudioQuality
 import com.shabinder.common.models.SpotiFlyerException
 import com.shabinder.common.models.corsApi
@@ -19,7 +19,9 @@ import io.github.shabinder.utils.getJsonArray
 import io.github.shabinder.utils.getJsonObject
 import io.github.shabinder.utils.getString
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -64,7 +66,7 @@ interface JioSaavnRequests {
         val searchURL = search_base_url + query
         val results = mutableListOf<SaavnSearchResult>()
 
-        (globalJson.parseToJsonElement(httpClient.get(searchURL)) as JsonObject)
+        (globalJson.parseToJsonElement(httpClient.get(searchURL).bodyAsText()) as JsonObject)
             .getJsonObject("songs")
             .getJsonArray("data").requireNotNull().forEach {
                 (it as JsonObject).formatData().let { jsonObject ->
@@ -76,7 +78,7 @@ interface JioSaavnRequests {
     }
 
     suspend fun getLyrics(ID: String): SuspendableEvent<String, Throwable> = SuspendableEvent {
-        (Json.parseToJsonElement(httpClient.get(lyrics_base_url + ID)) as JsonObject)
+        (Json.parseToJsonElement(httpClient.get(lyrics_base_url + ID).bodyAsText()) as JsonObject)
             .getString("lyrics").requireNotNull()
     }
 
@@ -86,7 +88,7 @@ interface JioSaavnRequests {
     ): SuspendableEvent<SaavnSong, Throwable> = SuspendableEvent {
         val id = getSongID(URL)
         val data =
-            ((globalJson.parseToJsonElement(httpClient.get(song_details_base_url + id)) as JsonObject)[id] as JsonObject)
+            ((globalJson.parseToJsonElement(httpClient.get(song_details_base_url + id).bodyAsText()) as JsonObject)[id] as JsonObject)
                 .formatData(fetchLyrics)
 
         globalJson.decodeFromJsonElement(SaavnSong.serializer(), data)
@@ -97,7 +99,7 @@ interface JioSaavnRequests {
         fetchLyrics: Boolean = false
     ): SuspendableEvent<SaavnSong, Throwable> = SuspendableEvent {
         val data =
-            ((globalJson.parseToJsonElement(httpClient.get(song_details_base_url + ID)) as JsonObject)[ID] as JsonObject)
+            ((globalJson.parseToJsonElement(httpClient.get(song_details_base_url + ID).bodyAsText()) as JsonObject)[ID] as JsonObject)
                 .formatData(fetchLyrics)
 
         globalJson.decodeFromJsonElement(SaavnSong.serializer(), data)
@@ -106,7 +108,7 @@ interface JioSaavnRequests {
     private suspend fun getSongID(
         URL: String,
     ): String {
-        val res = httpClient.get<String>(URL)
+        val res = httpClient.get(URL).bodyAsText()
         return try {
             res.split("\"song\":{\"type\":\"")[1].split("\",\"image\":")[0].split("\"id\":\"").last()
         } catch (e: IndexOutOfBoundsException) {
@@ -120,7 +122,7 @@ interface JioSaavnRequests {
     ): SuspendableEvent<SaavnPlaylist, Throwable> = SuspendableEvent {
         globalJson.decodeFromJsonElement(
             SaavnPlaylist.serializer(),
-            (globalJson.parseToJsonElement(httpClient.get(playlist_details_base_url + getPlaylistID(URL).value)) as JsonObject)
+            (globalJson.parseToJsonElement(httpClient.get(playlist_details_base_url + getPlaylistID(URL).value).bodyAsText()) as JsonObject)
                 .formatData(includeLyrics)
         )
     }
@@ -128,7 +130,7 @@ interface JioSaavnRequests {
     private suspend fun getPlaylistID(
         URL: String
     ): SuspendableEvent<String, Throwable> = SuspendableEvent {
-        val res = httpClient.get<String>(URL)
+        val res = httpClient.get(URL).bodyAsText()
         try {
             res.split("\"type\":\"playlist\",\"id\":\"")[1].split('"')[0]
         } catch (e: IndexOutOfBoundsException) {
@@ -142,7 +144,7 @@ interface JioSaavnRequests {
     ): SuspendableEvent<SaavnAlbum, Throwable> = SuspendableEvent {
         globalJson.decodeFromJsonElement(
             SaavnAlbum.serializer(),
-            (globalJson.parseToJsonElement(httpClient.get(album_details_base_url + getAlbumID(URL).value)) as JsonObject)
+            (globalJson.parseToJsonElement(httpClient.get(album_details_base_url + getAlbumID(URL).value).bodyAsText()) as JsonObject)
                 .formatData(includeLyrics)
         )
     }
@@ -150,7 +152,7 @@ interface JioSaavnRequests {
     private suspend fun getAlbumID(
         URL: String
     ): SuspendableEvent<String, Throwable> = SuspendableEvent {
-        val res = httpClient.get<String>(URL)
+        val res = httpClient.get(URL).bodyAsText()
         try {
             res.split("\"album_id\":\"")[1].split('"')[0]
         } catch (e: IndexOutOfBoundsException) {
@@ -282,7 +284,7 @@ interface JioSaavnRequests {
             linksWithMatchValue[result.id] = avgMatch
         }
         return linksWithMatchValue.toList().sortedByDescending { it.second }.toMap().also {
-            logger.i(TAG) { "Match Found for $trackName - ${!it.isNullOrEmpty()}  ${it.keys.firstOrNull() ?: ""}" }
+            logger.i(tag = TAG) { "Match Found for $trackName - ${!it.isNullOrEmpty()}  ${it.keys.firstOrNull() ?: ""}" }
         }
     }
 

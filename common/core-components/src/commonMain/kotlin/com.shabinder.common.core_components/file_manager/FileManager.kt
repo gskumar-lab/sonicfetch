@@ -16,7 +16,7 @@
 
 package com.shabinder.common.core_components.file_manager
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.media_converter.MediaConverter
 import com.shabinder.common.core_components.picture.Picture
 import com.shabinder.common.core_components.preference_manager.PreferenceManager
@@ -28,9 +28,11 @@ import com.shabinder.common.utils.removeIllegalChars
 import com.shabinder.common.utils.requireNotNull
 import com.shabinder.database.Database
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
-import io.ktor.client.statement.HttpStatement
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.Flow
@@ -136,13 +138,13 @@ suspend fun HttpClient.downloadFile(url: String) = downloadFile(url, this)
 suspend fun downloadFile(url: String, client: HttpClient? = null): Flow<DownloadResult> {
     return flow {
         val httpClient = client ?: createHttpClient()
-        httpClient.get<HttpStatement>(url).execute { response ->
+        httpClient.prepareGet(url).execute { response ->
             // Not all requests return Content Length
             val data = kotlin.runCatching {
                 ByteArray(response.contentLength().requireNotNull().toInt())
             }.getOrNull() ?: byteArrayOf()
             var offset = 0
-            val downloadableContent = response.content
+            val downloadableContent = response.bodyAsChannel()
 
             do {
                 // Set Length optimally, after how many kb you want a progress update, now its 0.25mb
@@ -182,7 +184,7 @@ suspend fun downloadByteArray(
 ): ByteArray? {
     val client = createHttpClient()
     val response = try {
-        client.get<ByteArray>(url, httpBuilder)
+        client.get(url, httpBuilder).body<ByteArray>()
     } catch (e: Exception) {
         return null
     }

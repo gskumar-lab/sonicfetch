@@ -16,8 +16,8 @@
 
 package com.shabinder.common.database
 
-import co.touchlab.kermit.Logger
+import co.touchlab.kermit.LogWriter
 import org.koin.core.module.Module
 
 expect fun databaseModule(): Module
-expect fun getLogger(): Logger
+expect fun getLogger(): LogWriter

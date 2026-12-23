@@ -37,7 +37,7 @@ allprojects {
         dependsOn(":common:data-models:generateI18n4kFiles")
         kotlinOptions {
             if (this is org.jetbrains.kotlin.gradle.dsl.KotlinJvmOptions) {
-                jvmTarget = "1.8"
+                jvmTarget = "17"
             }
             freeCompilerArgs = (freeCompilerArgs + listOf("-Xopt-in=kotlin.RequiresOptIn"))
         }

@@ -16,7 +16,7 @@
 
 package com.shabinder.common.providers.youtube_to_mp3.requests
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.models.AudioQuality
 import com.shabinder.common.models.corsApi
 import com.shabinder.common.models.event.coroutines.SuspendableEvent
@@ -25,6 +25,7 @@ import com.shabinder.common.models.event.coroutines.map
 import com.shabinder.common.utils.requireNotNull
 import io.github.shabinder.utils.getJsonObject
 import io.ktor.client.*
+import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
@@ -56,13 +57,15 @@ interface Yt1sMp3 {
     * */
     private suspend fun getKey(videoID: String, quality: AudioQuality): SuspendableEvent<String, Throwable> = SuspendableEvent {
         val response: JsonObject = httpClient.post("${corsApi}https://yt1s.com/api/ajaxSearch/index") {
-            body = FormDataContent(
-                Parameters.build {
-                    append("q", "https://www.youtube.com/watch?v=$videoID")
-                    append("vt", "mp3")
-                }
+            setBody(
+                FormDataContent(
+                    Parameters.build {
+                        append("q", "https://www.youtube.com/watch?v=$videoID")
+                        append("vt", "mp3")
+                    }
+                )
             )
-        }
+        }.body()
 
         val mp3Keys = response.getJsonObject("links")
             .getJsonObject("mp3")
@@ -82,12 +85,14 @@ interface Yt1sMp3 {
 
     private suspend fun getConvertedMp3Link(videoID: String, key: String): SuspendableEvent<JsonObject, Throwable> = SuspendableEvent {
         httpClient.post("${corsApi}https://yt1s.com/api/ajaxConvert/convert") {
-            body = FormDataContent(
-                Parameters.build {
-                    append("vid", videoID)
-                    append("k", key)
-                }
+            setBody(
+                FormDataContent(
+                    Parameters.build {
+                        append("vid", videoID)
+                        append("k", key)
+                    }
+                )
             )
-        }
+        }.body()
     }
 }

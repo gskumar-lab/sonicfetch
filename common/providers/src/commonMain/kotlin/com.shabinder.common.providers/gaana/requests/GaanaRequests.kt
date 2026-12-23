@@ -23,6 +23,7 @@ import com.shabinder.common.models.gaana.GaanaArtistTracks
 import com.shabinder.common.models.gaana.GaanaPlaylist
 import com.shabinder.common.models.gaana.GaanaSong
 import io.ktor.client.*
+import io.ktor.client.call.*
 import io.ktor.client.request.*
 
 interface GaanaRequests {
@@ -48,7 +49,7 @@ interface GaanaRequests {
     ): GaanaPlaylist {
         return httpClient.get(
             "$BASE_URL/?type=$type&subtype=$subtype&seokey=$seokey&token=$TOKEN&format=$format&limit=$limit"
-        )
+        ).body()
     }
 
     /*
@@ -65,7 +66,7 @@ interface GaanaRequests {
     ): GaanaAlbum {
         return httpClient.get(
             "$BASE_URL/?type=$type&subtype=$subtype&seokey=$seokey&token=$TOKEN&format=$format&limit=$limit"
-        )
+        ).body()
     }
 
     /*
@@ -81,7 +82,7 @@ interface GaanaRequests {
     ): GaanaSong {
         return httpClient.get(
             "$BASE_URL/?type=$type&subtype=$subtype&seokey=$seokey&token=$TOKEN&format=$format"
-        )
+        ).body()
     }
 
     /*
@@ -97,7 +98,7 @@ interface GaanaRequests {
     ): GaanaArtistDetails {
         return httpClient.get(
             "$BASE_URL/?type=$type&subtype=$subtype&seokey=$seokey&token=$TOKEN&format=$format"
-        )
+        ).body()
     }
 
     /*
@@ -114,6 +115,6 @@ interface GaanaRequests {
     ): GaanaArtistTracks {
         return httpClient.get(
             "$BASE_URL/?type=$type&subtype=$subtype&seokey=$seokey&token=$TOKEN&format=$format&limit=$limit"
-        )
+        ).body()
     }
 }

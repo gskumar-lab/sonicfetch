@@ -19,15 +19,16 @@ package com.shabinder.common.main.store
 import com.arkivanov.mvikotlin.core.store.Reducer
 import com.arkivanov.mvikotlin.core.store.SimpleBootstrapper
 import com.arkivanov.mvikotlin.core.store.Store
-import com.arkivanov.mvikotlin.extensions.coroutines.SuspendExecutor
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
+import kotlinx.coroutines.launch
 import com.shabinder.common.main.SpotiFlyerMain
 import com.shabinder.common.main.SpotiFlyerMain.State
 import com.shabinder.common.main.store.SpotiFlyerMainStore.Intent
 import com.shabinder.common.models.DownloadRecord
 import com.shabinder.common.models.Actions
 import com.shabinder.common.utils.runOnMain
-import com.squareup.sqldelight.runtime.coroutines.asFlow
-import com.squareup.sqldelight.runtime.coroutines.mapToList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -66,15 +67,17 @@ internal class SpotiFlyerMainStoreProvider(dependencies: SpotiFlyerMain.Dependen
         data class AnalyticsToggled(val isEnabled: Boolean) : Result()
     }
 
-    private inner class ExecutorImpl : SuspendExecutor<Intent, Unit, State, Result, Nothing>() {
-        override suspend fun executeAction(action: Unit, getState: () -> State) {
+    private inner class ExecutorImpl : CoroutineExecutor<Intent, Unit, State, Result, Nothing>() {
+        override fun executeAction(action: Unit) {
             dispatch(Result.AnalyticsToggled(preferenceManager.isAnalyticsEnabled))
-            updates?.collect {
-                dispatch(Result.ItemsLoaded(it))
+            scope.launch {
+                updates?.collect {
+                    dispatch(Result.ItemsLoaded(it))
+                }
             }
         }
 
-        override suspend fun executeIntent(intent: Intent, getState: () -> State) {
+        override fun executeIntent(intent: Intent) {
             when (intent) {
                 is Intent.OpenPlatform -> Actions.instance.openPlatform(intent.platformID, intent.platformLink)
                 is Intent.GiveDonation -> Actions.instance.giveDonation()

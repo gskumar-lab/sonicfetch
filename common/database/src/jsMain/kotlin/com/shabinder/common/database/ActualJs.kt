@@ -16,9 +16,9 @@
 
 package com.shabinder.common.database
 
-import co.touchlab.kermit.CommonLogger
-import co.touchlab.kermit.Logger
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.platformLogWriter
 import org.koin.dsl.module
 
 actual fun databaseModule() = module { single { SpotiFlyerDatabase(null) } }
-actual fun getLogger(): Logger = CommonLogger()
+actual fun getLogger(): LogWriter = platformLogWriter()

@@ -1,9 +1,9 @@
 package com.shabinder.common.database
 
-import co.touchlab.kermit.Logger
-import co.touchlab.kermit.NSLogLogger
+import app.cash.sqldelight.driver.native.NativeSqliteDriver
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.platformLogWriter
 import com.shabinder.database.Database
-import com.squareup.sqldelight.drivers.native.NativeSqliteDriver
 import org.koin.dsl.module
 
 @Suppress("RedundantNullableReturnType")
@@ -14,4 +14,4 @@ actual fun databaseModule() = module {
     }
 }
 
-actual fun getLogger(): Logger = NSLogLogger()
+actual fun getLogger(): LogWriter = platformLogWriter()

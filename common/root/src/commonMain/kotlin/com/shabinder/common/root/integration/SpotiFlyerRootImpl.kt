@@ -19,14 +19,14 @@ package com.shabinder.common.root.integration
 import co.touchlab.stately.ensureNeverFrozen
 import co.touchlab.stately.freeze
 import com.arkivanov.decompose.*
-import com.arkivanov.decompose.router.RouterState
-import com.arkivanov.decompose.router.pop
-import com.arkivanov.decompose.router.popWhile
-import com.arkivanov.decompose.router.push
-import com.arkivanov.decompose.router.router
+import com.arkivanov.decompose.router.stack.ChildStack
+import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.pop
+import com.arkivanov.decompose.router.stack.popWhile
+import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.parcelable.Parcelable
-import com.arkivanov.essenty.parcelable.Parcelize
+import kotlinx.serialization.Serializable
 import com.shabinder.common.core_components.analytics.AnalyticsEvent
 import com.shabinder.common.core_components.analytics.AnalyticsView
 import com.shabinder.common.list.SpotiFlyerList
@@ -53,29 +53,33 @@ internal class SpotiFlyerRootImpl(
         appInit.init()
     }
 
-    private val router =
-        router<Configuration, Child>(
+    private val navigation = StackNavigation<Configuration>()
+
+    private val stack =
+        childStack(
+            source = navigation,
+            serializer = Configuration.serializer(),
             initialConfiguration = Configuration.Main,
             handleBackButton = true,
             childFactory = ::createChild
         )
 
-    override val routerState: Value<RouterState<*, Child>> = router.state
+    override val routerState: Value<ChildStack<*, Child>> = stack
 
     override val toastState = MutableStateFlow("")
 
     override val callBacks = object : SpotiFlyerRootCallBacks {
         override fun searchLink(link: String) = onMainOutput(SpotiFlyerMain.Output.Search(link))
         override fun popBackToHomeScreen() {
-            if (router.state.value.activeChild.instance !is Child.Main && router.state.value.backStack.isNotEmpty()) {
-                router.popWhile {
+            if (stack.value.active.instance !is Child.Main && stack.value.backStack.isNotEmpty()) {
+                navigation.popWhile {
                     it !is Configuration.Main
                 }
             }
         }
 
         override fun openPreferenceScreen() {
-            router.push(Configuration.Preference)
+            navigation.push(Configuration.Preference)
         }
 
         override fun showToast(text: String) {
@@ -157,7 +161,7 @@ internal class SpotiFlyerRootImpl(
     private fun onMainOutput(output: SpotiFlyerMain.Output) =
         when (output) {
             is SpotiFlyerMain.Output.Search -> {
-                router.push(Configuration.List(link = output.link))
+                navigation.push(Configuration.List(link = output.link))
                 AnalyticsView.ListScreen.track(analyticsManager)
             }
         }
@@ -165,8 +169,8 @@ internal class SpotiFlyerRootImpl(
     private fun onListOutput(output: SpotiFlyerList.Output): Unit =
         when (output) {
             is SpotiFlyerList.Output.Finished -> {
-                if (router.state.value.activeChild.instance is Child.List && router.state.value.backStack.isNotEmpty()) {
-                    router.pop()
+                if (stack.value.active.instance is Child.List && stack.value.backStack.isNotEmpty()) {
+                    navigation.pop()
                 }
                 AnalyticsView.HomeScreen.track(analyticsManager)
             }
@@ -175,21 +179,22 @@ internal class SpotiFlyerRootImpl(
     private fun onPreferenceOutput(output: SpotiFlyerPreference.Output): Unit =
         when (output) {
             is SpotiFlyerPreference.Output.Finished -> {
-                if (router.state.value.activeChild.instance is Child.Preference && router.state.value.backStack.isNotEmpty()) {
-                    router.pop()
+                if (stack.value.active.instance is Child.Preference && stack.value.backStack.isNotEmpty()) {
+                    navigation.pop()
                 }
                 Unit
             }
         }
 
-    private sealed class Configuration : Parcelable {
-        @Parcelize
-        object Main : Configuration()
+    @Serializable
+    private sealed class Configuration {
+        @Serializable
+        data object Main : Configuration()
 
-        @Parcelize
-        object Preference : Configuration()
+        @Serializable
+        data object Preference : Configuration()
 
-        @Parcelize
+        @Serializable
         data class List(val link: String) : Configuration()
     }
 }

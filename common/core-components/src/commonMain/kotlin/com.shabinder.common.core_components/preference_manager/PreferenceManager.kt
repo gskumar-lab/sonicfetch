@@ -1,6 +1,5 @@
 package com.shabinder.common.core_components.preference_manager
 
-import co.touchlab.stately.annotation.Throws
 import com.russhwolf.settings.Settings
 import com.shabinder.common.core_components.analytics.AnalyticsManager
 import com.shabinder.common.models.AudioQuality

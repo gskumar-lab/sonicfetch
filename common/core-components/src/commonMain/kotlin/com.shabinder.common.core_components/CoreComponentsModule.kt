@@ -1,6 +1,7 @@
 package com.shabinder.common.core_components
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.StaticConfig
 import com.russhwolf.settings.Settings
 import com.shabinder.common.core_components.analytics.analyticsModule
 import com.shabinder.common.core_components.file_manager.fileManagerModule
@@ -20,6 +21,6 @@ fun coreComponentModules(enableLogging: Boolean) = listOf(
 private fun commonModule(enableLogging: Boolean) = module {
     single { createHttpClient(enableLogging) }
     single { Settings() }
-    single { Kermit(getLogger()) }
+    single { Logger(StaticConfig(logWriterList = listOf(getLogger()))) }
     single { PreferenceManager(get()) }
 }

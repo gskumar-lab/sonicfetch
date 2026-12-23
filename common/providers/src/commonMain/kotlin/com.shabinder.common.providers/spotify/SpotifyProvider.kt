@@ -16,7 +16,7 @@
 
 package com.shabinder.common.providers.spotify
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.core_components.file_manager.finalOutputDir
 import com.shabinder.common.core_components.file_manager.getImageCachePath
@@ -31,10 +31,10 @@ import com.shabinder.common.providers.spotify.requests.authenticateSpotify
 import com.shabinder.common.providers.spotify.token_store.TokenStore
 import com.shabinder.common.utils.globalJson
 import io.ktor.client.*
-import io.ktor.client.features.*
-import io.ktor.client.features.json.*
-import io.ktor.client.features.json.serializer.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
+import io.ktor.serialization.kotlinx.json.*
 
 class SpotifyProvider(
     private val tokenStore: TokenStore,
@@ -52,8 +52,8 @@ class SpotifyProvider(
                 defaultRequest {
                     header("Authorization", "Bearer ${token.access_token}")
                 }
-                install(JsonFeature) {
-                    serializer = KotlinxSerializer(globalJson)
+                install(ContentNegotiation) {
+                    json(globalJson)
                 }
             }.also { httpClientRef.value = it }
         }

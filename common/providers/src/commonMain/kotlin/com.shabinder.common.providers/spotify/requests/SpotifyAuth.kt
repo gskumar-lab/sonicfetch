@@ -23,23 +23,28 @@ import com.shabinder.common.models.Actions
 import com.shabinder.common.models.spotify.TokenData
 import com.shabinder.common.utils.globalJson
 import io.ktor.client.*
-import io.ktor.client.features.auth.*
-import io.ktor.client.features.auth.providers.*
-import io.ktor.client.features.json.*
-import io.ktor.client.features.json.serializer.*
+import io.ktor.client.call.*
+import io.ktor.client.plugins.auth.*
+import io.ktor.client.plugins.auth.providers.*
+import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
 import kotlin.native.concurrent.SharedImmutable
 
 suspend fun authenticateSpotify(): SuspendableEvent<TokenData, Throwable> = SuspendableEvent {
     if (Actions.instance.isInternetAvailable) {
         spotifyAuthClient.post("https://accounts.spotify.com/api/token") {
-            body = FormDataContent(Parameters.build {
-                @Suppress("EXPERIMENTAL_API_USAGE_FUTURE_ERROR")
-                append("grant_type", "client_credentials")
-            })
-        }
+            setBody(
+                FormDataContent(
+                    Parameters.build {
+                        @Suppress("EXPERIMENTAL_API_USAGE_FUTURE_ERROR")
+                        append("grant_type", "client_credentials")
+                    }
+                )
+            )
+        }.body()
     } else throw SpotiFlyerException.NoInternetException()
 }
 
@@ -56,8 +61,8 @@ private val spotifyAuthClient by lazy {
                 }
             }
         }
-        install(JsonFeature) {
-            serializer = KotlinxSerializer(globalJson)
+        install(ContentNegotiation) {
+            json(globalJson)
         }
     }
 }

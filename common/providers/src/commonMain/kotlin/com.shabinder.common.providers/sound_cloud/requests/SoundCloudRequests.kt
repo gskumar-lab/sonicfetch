@@ -7,7 +7,8 @@ import com.shabinder.common.models.soundcloud.resolvemodel.SoundCloudResolveResp
 import com.shabinder.common.models.soundcloud.resolvemodel.SoundCloudResolveResponseBase.SoundCloudResolveResponseTrack
 import com.shabinder.common.utils.globalJson
 import io.ktor.client.HttpClient
-import io.ktor.client.features.ClientRequestException
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlinx.coroutines.async
@@ -85,7 +86,7 @@ interface SoundCloudRequests {
 
         val data: String = httpClient.get(infoURL) {
             parameter("client_id", CLIENT_ID)
-        }
+        }.body()
         return globalJson.decodeFromString(data)
     }
 
@@ -94,7 +95,7 @@ interface SoundCloudRequests {
         val resp: SoundCloudResolveResponseBase = try {
             val data: String = httpClient.get(itemURL) {
                 parameter("client_id", clientID)
-            }
+            }.body()
             globalJson.decodeFromString(SoundCloudSerializer, data)
         } catch (e: ClientRequestException) {
             if (clientID != ALT_CLIENT_ID)
@@ -154,13 +155,13 @@ suspend inline fun <reified T : Any> SoundCloudRequests.doAuthenticatedRequest(u
     return try {
         httpClient.get(url) {
             parameter("client_id", clientID)
-        }
+        }.body()
     } catch (e: ClientRequestException) {
         if (clientID != SoundCloudRequests.ALT_CLIENT_ID) {
             clientID = SoundCloudRequests.ALT_CLIENT_ID
             return httpClient.get(url) {
                 parameter("client_id", clientID)
-            }
+            }.body()
         }
         throw e
     }

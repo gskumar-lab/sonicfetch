@@ -48,9 +48,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.jetbrains.Children
-import com.arkivanov.decompose.extensions.compose.jetbrains.animation.child.crossfadeScale
-import com.arkivanov.decompose.extensions.compose.jetbrains.subscribeAsState
+import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.arkivanov.decompose.extensions.compose.stack.animation.fade
+import com.arkivanov.decompose.extensions.compose.stack.animation.plus
+import com.arkivanov.decompose.extensions.compose.stack.animation.scale
+import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.shabinder.common.root.SpotiFlyerRoot
 import com.shabinder.common.root.SpotiFlyerRoot.Child
 import com.shabinder.common.translations.Strings
@@ -140,14 +143,14 @@ fun MainScreen(
             backgroundColor = appBarColor,
             onBackPressed = callBacks::popBackToHomeScreen,
             openPreferenceScreen = callBacks::openPreferenceScreen,
-            isBackButtonVisible = activeComponent.value.activeChild.instance !is Child.Main,
-            isSettingsIconVisible = activeComponent.value.activeChild.instance is Child.Main,
+            isBackButtonVisible = activeComponent.value.active.instance !is Child.Main,
+            isSettingsIconVisible = activeComponent.value.active.instance is Child.Main,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.padding(top = topPadding))
         Children(
-            routerState = component.routerState,
-            animation = crossfadeScale()
+            stack = component.routerState,
+            animation = stackAnimation(fade() + scale())
         ) {
             when (val child = it.instance) {
                 is Child.Main -> SpotiFlyerMainContent(component = child.component)

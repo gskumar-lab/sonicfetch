@@ -16,7 +16,7 @@
 
 package com.shabinder.common.providers.youtube_music
 
-import co.touchlab.kermit.Kermit
+import co.touchlab.kermit.Logger as Kermit
 import com.shabinder.common.core_components.file_manager.FileManager
 import com.shabinder.common.models.AudioFormat
 import com.shabinder.common.models.AudioQuality
@@ -37,6 +37,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.headers
 import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
@@ -106,7 +108,7 @@ class YoutubeMusic constructor(
                 trackName = trackDetails.title,
                 trackArtists = trackDetails.artists,
                 trackDurationSec = trackDetails.durationSec
-            ).also { logger.d("YT-M Matches:") { it.entries.joinToString("\n") { "${it.key} --- ${it.value}" } } }.keys.firstOrNull()
+            ).also { logger.d(tag = "YT-M Matches:") { it.entries.joinToString("\n") { "${it.key} --- ${it.value}" } } }.keys.firstOrNull()
                 ?: throw SpotiFlyerException.NoMatchFound(trackDetails.title)
         }
 
@@ -300,7 +302,7 @@ class YoutubeMusic constructor(
 
             // Skip this Result if No Word is Common in Name
             if (!hasCommonWord) {
-                logger.d("YT Api Removing No common Word") { result.toString() }
+                logger.d(tag = "YT Api Removing No common Word") { result.toString() }
                 continue
             }
 
@@ -352,7 +354,7 @@ class YoutubeMusic constructor(
         }
         // logger.d("YT Api Result"){"$trackName - $linksWithMatchValue"}
         return linksWithMatchValue.toList().sortedByDescending { it.second }.toMap().also {
-            logger.d(tag) { "Match Found for $trackName - ${!it.isNullOrEmpty()}  ${it.keys.firstOrNull() ?: ""}" }
+            logger.d(tag = tag) { "Match Found for $trackName - ${!it.isNullOrEmpty()}  ${it.keys.firstOrNull() ?: ""}" }
         }
     }
 
@@ -363,15 +365,17 @@ class YoutubeMusic constructor(
                     append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
                     append("referer", "https://music.youtube.com/search")
                 }
-                body = buildJsonObject {
-                    putJsonObject("context") {
-                        putJsonObject("client") {
-                            put("clientName", "WEB_REMIX")
-                            put("clientVersion", "0.1")
+                setBody(
+                    buildJsonObject {
+                        putJsonObject("context") {
+                            putJsonObject("client") {
+                                put("clientName", "WEB_REMIX")
+                                put("clientVersion", "0.1")
+                            }
                         }
+                        put("query", query)
                     }
-                    put("query", query)
-                }
-            }
+                )
+            }.bodyAsText()
         }
 }

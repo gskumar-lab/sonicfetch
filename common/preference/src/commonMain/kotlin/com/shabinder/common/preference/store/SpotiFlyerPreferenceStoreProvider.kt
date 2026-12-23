@@ -19,7 +19,7 @@ package com.shabinder.common.preference.store
 import com.arkivanov.mvikotlin.core.store.Reducer
 import com.arkivanov.mvikotlin.core.store.SimpleBootstrapper
 import com.arkivanov.mvikotlin.core.store.Store
-import com.arkivanov.mvikotlin.extensions.coroutines.SuspendExecutor
+import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
 import com.shabinder.common.models.AudioQuality
 import com.shabinder.common.models.Actions
 import com.shabinder.common.models.spotify.SpotifyCredentials
@@ -49,15 +49,15 @@ internal class SpotiFlyerPreferenceStoreProvider(
         data class SpotifyCredentialsUpdated(val spotifyCredentials: SpotifyCredentials) : Result()
     }
 
-    private inner class ExecutorImpl : SuspendExecutor<Intent, Unit, State, Result, Nothing>() {
-        override suspend fun executeAction(action: Unit, getState: () -> State) {
+    private inner class ExecutorImpl : CoroutineExecutor<Intent, Unit, State, Result, Nothing>() {
+        override fun executeAction(action: Unit) {
             dispatch(Result.AnalyticsToggled(preferenceManager.isAnalyticsEnabled))
             dispatch(Result.PreferredAudioQualityChanged(preferenceManager.audioQuality))
             dispatch(Result.SpotifyCredentialsUpdated(preferenceManager.spotifyCredentials))
             dispatch(Result.DownloadPathSet(fileManager.defaultDir()))
         }
 
-        override suspend fun executeIntent(intent: Intent, getState: () -> State) {
+        override fun executeIntent(intent: Intent) {
             when (intent) {
                 is Intent.OpenPlatform -> Actions.instance.openPlatform(intent.platformID, intent.platformLink)
                 is Intent.GiveDonation -> Actions.instance.giveDonation()
