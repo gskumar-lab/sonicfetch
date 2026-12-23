@@ -2,15 +2,27 @@ package com.shabinder.common.providers
 
 import com.shabinder.common.core_components.utils.createHttpClient
 import com.shabinder.common.core_components.utils.getFinalUrl
+import com.shabinder.common.models.Actions
 import com.shabinder.common.models.TrackDetails
+import com.shabinder.common.providers.placeholders.PreferenceManagerPlaceholder
 import com.shabinder.common.providers.utils.CommonUtils
 import com.shabinder.common.providers.utils.SpotifyUtils
 import com.shabinder.common.providers.utils.SpotifyUtils.toTrackDetailsList
 import io.github.shabinder.runBlocking
 import kotlinx.serialization.InternalSerializationApi
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 class TestSpotifyTrackMatching {
+
+    @BeforeTest
+    fun setup() {
+        PreferenceManagerPlaceholder
+        val base = Actions.instance
+        Actions.instance = object : Actions by base {
+            override val isInternetAvailable: Boolean = true
+        }
+    }
 
     companion object {
         const val SPOTIFY_TRACK_ID = "58f4twRnbZOOVUhMUpplJ4"

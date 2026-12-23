@@ -72,7 +72,7 @@ class GaanaProvider(
         with(result) {
             when (type) {
                 "song" -> {
-                    getGaanaSong(seokey = link).tracks.firstOrNull()?.also {
+                    getGaanaSong(seokey = link).tracks?.firstOrNull()?.also {
                         folderType = "Tracks"
                         subFolder = ""
                         trackList = listOf(it).toTrackDetailsList(folderType, subFolder)
