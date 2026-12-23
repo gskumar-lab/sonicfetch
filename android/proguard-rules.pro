@@ -43,3 +43,10 @@
 # Ktor
 -keep class io.ktor.** { *; }
 -keep class kotlinx.coroutines.** { *; }
+
+# R8 keep/dontwarn rules for Ktor, NewPipeExtractor (Rhino), and SLF4J
+-dontwarn io.ktor.client.features.**
+-dontwarn io.ktor.network.sockets.**
+-dontwarn java.beans.**
+-dontwarn java.lang.management.**
+-dontwarn org.slf4j.impl.**
