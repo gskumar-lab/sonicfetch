@@ -105,7 +105,7 @@ interface SoundCloudRequests {
         val tracksPresent = (resp is SoundCloudResolveResponsePlaylist && resp.tracks.isNotEmpty())
 
         if (!tracksPresent && clientID != ALT_CLIENT_ID)
-            return getResponseObj(ALT_CLIENT_ID)
+            return getResponseObj(url, ALT_CLIENT_ID)
 
         return resp
     }
@@ -113,9 +113,9 @@ interface SoundCloudRequests {
     @Suppress("unused")
     companion object {
         private enum class URLS(val buildURL: (arg: String) -> String) {
-            RESOLVE({ "https://api-v2.soundcloud.com/resolve?url=$it}" }),
+            RESOLVE({ "https://api-v2.soundcloud.com/resolve?url=$it" }),
             PLAYLIST_LIKED({ "https://api-v2.soundcloud.com/users/$it/playlists/liked_and_owned?limit=200" }),
-            FAVORITES({ "'https://api-v2.soundcloud.com/users/$it/track_likes?limit=200" }),
+            FAVORITES({ "https://api-v2.soundcloud.com/users/$it/track_likes?limit=200" }),
             COMMENTED({ "https://api-v2.soundcloud.com/users/$it/comments" }),
             TRACKS({ "https://api-v2.soundcloud.com/users/$it/tracks?limit=200" }),
             ALL({ "https://api-v2.soundcloud.com/profile/soundcloud:users:$it?limit=200" }),
