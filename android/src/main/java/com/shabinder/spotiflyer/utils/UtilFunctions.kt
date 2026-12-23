@@ -28,17 +28,30 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 
-fun Activity.checkPermissions(): Boolean = ContextCompat
-    .checkSelfPermission(
-        this,
-        Manifest.permission.WRITE_EXTERNAL_STORAGE
-    ) == PackageManager.PERMISSION_GRANTED &&
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+fun Activity.checkPermissions(): Boolean {
+    val storageGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         ContextCompat.checkSelfPermission(
             this,
-            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+            Manifest.permission.READ_MEDIA_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+    } else {
+        ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
         ) == PackageManager.PERMISSION_GRANTED
-    } else true
+    }
+    return storageGranted &&
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else true
+}
 
 @SuppressLint("BatteryLife", "ObsoleteSdkInt")
 fun Activity.disableDozeMode(requestCode: Int) {
@@ -57,7 +70,15 @@ fun Activity.disableDozeMode(requestCode: Int) {
 }
 @SuppressLint("ObsoleteSdkInt")
 fun Activity.requestStoragePermission() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        this.requestPermissions(
+            arrayOf(
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.POST_NOTIFICATIONS
+            ),
+            786
+        )
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         this.requestPermissions(
             arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
             786
