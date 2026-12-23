@@ -21,7 +21,6 @@ kotlin {
             dependencies {
                 with(deps) {
                     implementation(mp3agic)
-                    implementation(countly.android)
                 }
                 implementation(project(":ffmpeg:android-ffmpeg"))
             }
@@ -30,7 +29,6 @@ kotlin {
             dependencies {
                 with(deps) {
                     implementation(mp3agic)
-                    implementation(countly.desktop)
                     implementation(jaffree)
                 }
             }

@@ -27,20 +27,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
-import com.github.javiersantos.appupdater.AppUpdater
-import com.github.javiersantos.appupdater.enums.Display
-import com.github.javiersantos.appupdater.enums.UpdateFrom
-
-fun Activity.checkIfLatestVersion() {
-    AppUpdater(this, 0).run {
-        setDisplay(Display.NOTIFICATION)
-        showAppUpdated(false) // true:Show App is Updated Dialog
-        setUpdateFrom(UpdateFrom.XML)
-        setUpdateXML("https://raw.githubusercontent.com/Shabinder/SpotiFlyer/Compose/app/src/main/res/xml/app_update.xml")
-        setCancelable(false)
-        start()
-    }
-}
 
 fun Activity.checkPermissions(): Boolean = ContextCompat
     .checkSelfPermission(

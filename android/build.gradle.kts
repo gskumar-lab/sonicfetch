@@ -112,8 +112,6 @@ dependencies {
             implementation(extensions.compose)
         }
 
-        implementation(countly.android)
-        implementation(android.app.notifier)
         implementation(storage.chooser)
 
         with(bundles) {
