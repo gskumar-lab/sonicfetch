@@ -75,17 +75,13 @@ compose.desktop {
         description = "Music Downloader for Spotify, Gaana, Jio Saavn, Youtube Music."
         nativeDistributions {
             modules("java.sql", "java.security.jgss", "jdk.crypto.ec")
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.AppImage)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.AppImage)
             packageName = "SonicFetch"
             packageVersion = Versions.versionName
             copyright = "© 2026 SonicFetch Contributors"
             vendor = "SonicFetch"
 
             val iconsRoot = project.file("src/jvmMain/resources/drawable")
-            macOS {
-                bundleID = "com.sonicfetch.app"
-                iconFile.set(iconsRoot.resolve("spotiflyer.icns"))
-            }
             windows {
                 iconFile.set(iconsRoot.resolve("spotiflyer.ico"))
                 upgradeUuid = "50dac393-a24f-48a6-89c6-9218b24a5291"

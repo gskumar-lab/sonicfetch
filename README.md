@@ -1,6 +1,6 @@
 # SonicFetch
 
-A **Kotlin Multiplatform** music downloader for **Android** and **Desktop** (Linux, macOS, Windows), forked from [SpotiFlyer](https://github.com/Shabinder/SpotiFlyer) and modernized for current toolchains and streaming endpoints.
+A **Kotlin Multiplatform** music downloader for **Android** and **Desktop** (Linux, Windows), forked from [SpotiFlyer](https://github.com/Shabinder/SpotiFlyer) and modernized for current toolchains and streaming endpoints.
 
 ## Features
 
@@ -16,7 +16,6 @@ Grab the latest installer for your device from the [**Releases Page**](https://g
 |---|---|---|
 | **Android** | `SonicFetch-android.apk` | Download and tap to install (enable *"Install unknown apps"* if prompted). |
 | **Windows** | `SonicFetch-*.exe` / `.msi` | Double-click to run the installer. Creates a Start Menu & Desktop shortcut. **No Java required.** |
-| **macOS** | `SonicFetch-*.dmg` | Open the `.dmg` and drag **SonicFetch** into **Applications**. **No Java required.** |
 | **Linux (Debian/Ubuntu)** | `SonicFetch-*.deb` | Double-click in your software center or run `sudo apt install ./SonicFetch-*.deb`. |
 | **Linux (Portable)** | `SonicFetch-linux-x64-portable.tar.gz` | Extract and run `./bin/SonicFetch`. |
 
