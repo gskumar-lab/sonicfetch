@@ -50,6 +50,7 @@ kotlin {
                 implementation(project(":common:root"))
 
                 with(deps) {
+                    implementation(kotlinx.coroutines.swing)
                     implementation(jaffree)
 
                     with(decompose) {

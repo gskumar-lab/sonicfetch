@@ -69,7 +69,10 @@ private lateinit var appWindow: ComposeWindow
 @OptIn(ExperimentalDecomposeApi::class)
 fun main() {
     val lifecycle = LifecycleRegistry()
-    val rootComponent = spotiFlyerRoot(DefaultComponentContext(lifecycle))
+    lateinit var rootComponent: SpotiFlyerRoot
+    javax.swing.SwingUtilities.invokeAndWait {
+        rootComponent = spotiFlyerRoot(DefaultComponentContext(lifecycle))
+    }
     val windowState = WindowState(width = 450.dp, height = 800.dp)
     singleWindowApplication(
         title = "SonicFetch",
