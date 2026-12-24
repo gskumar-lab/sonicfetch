@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="art/sonicfetch-logo.jpg" alt="SonicFetch Logo" width="96" />
+</p>
+
 # SonicFetch
 
 **Download your favorite music for offline listening — no ads, no subscriptions, no tracking.**
