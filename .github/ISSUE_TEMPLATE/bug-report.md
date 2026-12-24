@@ -33,7 +33,7 @@ Paste Stacktrace here if available
 
 **Device Info (please complete the following information):**
  - Device:   [e.g. iPhone6, Samsung J2, PocoF1]
- - OS:   [e.g. iOS, Android 10, WinOS, MacOS]
+ - OS:   [e.g. Android 14, Windows 11, Ubuntu 24.04, Arch Linux]
  - Version:   [e.g. 3.2.1]
  - Country: [eg: India, will help in detecting if service is accessible to u]
 

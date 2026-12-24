@@ -119,31 +119,8 @@ jobs:
           name: windows-installers
           path: dist/*
 
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-
-      - name: Build macOS installer (.dmg)
-        run: ./gradlew :desktop:packageDmg --no-daemon
-
-      - name: Prepare macOS artifact
-        run: |
-          mkdir -p dist
-          cp desktop/build/compose/binaries/main/dmg/*.dmg dist/
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-installer
-          path: dist/*
-
   release:
-    needs: [android, linux, windows, macos]
+    needs: [android, linux, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -171,7 +148,10 @@ jobs:
 
             - **Android**: Download `SonicFetch-android.apk` and tap to install (enable "Install unknown apps" if prompted).
             - **Windows**: Download the `.exe` (recommended) or `.msi` installer and double-click to install. No Java needed!
-            - **macOS**: Download the `.dmg`, open it, and drag **SonicFetch** to **Applications**.
+            - **Linux (All Distros - One-liner)**:
+              ```bash
+              curl -fsSL https://raw.githubusercontent.com/gskumar-lab/sonicfetch/main/scripts/install-linux.sh | bash
+              ```
             - **Linux (Debian/Ubuntu)**: Download the `.deb` and install with `sudo apt install ./SonicFetch-*.deb` (or double-click in your software center).
             - **Linux (Portable / Other distros)**: Extract `SonicFetch-linux-x64-portable.tar.gz` and run `bin/SonicFetch`.
 
