@@ -84,6 +84,11 @@ rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
 tar -xzf "$TMP_TAR" -C "$INSTALL_DIR"
 
+if [ ! -f "$INSTALL_DIR/bin/SonicFetch" ] && [ -f "$INSTALL_DIR/SonicFetch/bin/SonicFetch" ]; then
+    mv "$INSTALL_DIR/SonicFetch"/* "$INSTALL_DIR/"
+    rmdir "$INSTALL_DIR/SonicFetch"
+fi
+
 ln -sf "$INSTALL_DIR/bin/SonicFetch" "$BIN_DIR/sonicfetch"
 
 if [ -f "$INSTALL_DIR/lib/SonicFetch.png" ]; then
